@@ -1,0 +1,18 @@
+# Tai san/ban quyen cua game va file sinh ra: chi giu README.md huong dan trong cac thu muc nay
+data/*
+!data/README.md
+resources/*
+!resources/README.md
+bytecode/*
+!bytecode/README.md
+tools/*
+!tools/README.md
+build/
+dist/
+out/
+target/
+*.log
+*.jar
+*.apk
+*.dex
+*.rar

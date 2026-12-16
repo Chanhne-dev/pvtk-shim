@@ -1,0 +1,102 @@
+<#
+  Chay game bang BYTECODE GOC (chuyen tu classes.dex bang dex2jar), khong dung ma jadx giai ma.
+  Shim desktop (javax.microedition.*, com.lori.common.Tool...) duoc dat TRUOC tren classpath nen che cac lop
+  Android cung ten trong jar.
+
+  Buoc 1 (chi lam mot lan): tai dex2jar (ThexXTURBOXx/dex2jar, muc Releases, file dex-tools-*.zip), giai nen.
+  Buoc 2: chay
+    powershell -ExecutionPolicy Bypass -File .\run-bytecode.ps1 -Dest "F:\source-code\Java\pvtk-desktop" `
+        -Dex2Jar "F:\tools\dex-tools" -Dex "F:\source-code\Java\pvtk\apk_raw\classes.dex" `
+        -Width 320 -Height 480 -Scale 1 -Debug
+  Lan sau chi can: -Dest ... -Width ... (jar da co trong <Dest>\bytecode\classes.jar)
+  Tuy chon: -Reconvert (chuyen lai dex->jar), -NoVerify (tat kiem tra bytecode neu gap VerifyError)
+#>
+param(
+  [string]$Dest = "",
+  [string]$Dex2Jar = "",
+  [string]$Enjarify = "",
+  [switch]$Diag,
+  [string]$Dex = "",
+  [int]$Width = 480,
+  [int]$Height = 320,
+  [double]$Scale = 2,
+  [double]$FontScale = 0,
+  [switch]$Reconvert,
+  [switch]$NoVerify,
+  [switch]$Debug
+)
+$ErrorActionPreference = "Stop"
+# Mac dinh dung chinh thu muc pvtk-shim (xem extract-apk.ps1): resources\, data\classes.dex, bytecode\
+if ($Dest -eq "") { $Dest = $PSScriptRoot }
+if ($Dex -eq "") { $Dex = Join-Path $PSScriptRoot "data\classes.dex" }
+if ($Enjarify -eq "" -and (Test-Path (Join-Path $PSScriptRoot "tools\enjarify\enjarify\main.py"))) { $Enjarify = Join-Path $PSScriptRoot "tools\enjarify" }
+if (-not (Test-Path (Join-Path $Dest "resources")) -and -not (Test-Path (Join-Path $Dest "src\main\resources"))) {
+  Write-Host "Chua co thu muc resources. Chay truoc: .\extract-apk.ps1 -Apk <duong dan pvtk.apk>"; exit 1
+}
+
+$bc  = Join-Path $Dest "bytecode"
+$jar = Join-Path $bc "classes.jar"
+$res = Join-Path $Dest "resources"
+if (-not (Test-Path $res)) { $res = Join-Path $Dest "src\main\resources" }
+$outShim = Join-Path $bc "out-shim"
+$shimSrc = Join-Path $PSScriptRoot "src\main\java"
+
+# ---------- 1) dex -> jar ----------
+if ($Reconvert -or -not (Test-Path $jar)) {
+  if (-not (Test-Path $Dex)) { Write-Host "Khong thay file dex: $Dex"; exit 1 }
+  New-Item -ItemType Directory -Force -Path $bc | Out-Null
+  if (Test-Path $jar) { Remove-Item -Force $jar }
+  if (-not [string]::IsNullOrEmpty($Enjarify)) {
+    # enjarify (google/enjarify, Python thuan): xu ly try/catch chinh xac hon dex2jar
+    Write-Host "Chuyen dex -> jar bang enjarify (co the mat 1-3 phut)..."
+    Push-Location $Enjarify
+    $ErrorActionPreference = "Continue"
+    & python -O -m enjarify.main $Dex -f -o $jar 2>&1 | ForEach-Object { "$_" } | Tee-Object -FilePath (Join-Path $bc "enjarify.log")
+    $ErrorActionPreference = "Stop"
+    Pop-Location
+  } else {
+    if ([string]::IsNullOrEmpty($Dex2Jar)) {
+      Write-Host "Chua co $jar"
+      Write-Host "Can dex2jar (-Dex2Jar <thu muc>) hoac enjarify (-Enjarify <thu muc repo google/enjarify>)"
+      exit 1
+    }
+    $bat = Get-ChildItem $Dex2Jar -Recurse -Filter "d2j-dex2jar.bat" -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $bat) { Write-Host "Khong thay d2j-dex2jar.bat trong $Dex2Jar"; exit 1 }
+    Write-Host "Chuyen dex -> jar (co the mat vai chuc giay)..."
+    $ErrorActionPreference = "Continue"
+    & $bat.FullName -f -o $jar $Dex 2>&1 | ForEach-Object { "$_" } | Tee-Object -FilePath (Join-Path $bc "dex2jar.log")
+    $ErrorActionPreference = "Stop"
+  }
+  if (-not (Test-Path $jar)) { Write-Host "Khong tao duoc jar. Xem log trong $bc"; exit 1 }
+  Write-Host ("Da tao " + $jar + " (" + [math]::Round((Get-Item $jar).Length / 1MB, 1) + " MB)")
+}
+
+if ($Diag) {
+  Write-Host "=== Bang ngoai le cua GameView.drawFragmentBox ==="
+  & javap -c -p -cp $jar com.hz.main.GameView 2>&1 | Out-File (Join-Path $bc "GameView.javap.txt") -Encoding utf8
+  $t = Get-Content (Join-Path $bc "GameView.javap.txt")
+  $i = ($t | Select-String "drawFragmentBox" | Select-Object -First 1).LineNumber
+  $t[($i-1)..([math]::Min($i+400,$t.Count-1))] | Select-String -Pattern "Exception table|Exception|from|any|^\s+\d+\s+\d+\s+\d+" | Select-Object -First 20
+  Write-Host "(day du: $bc\GameView.javap.txt)"
+}
+
+# ---------- 2) bien dich shim (chi shim, khong bien dich ma game) ----------
+if (Test-Path $outShim) { Remove-Item -Recurse -Force $outShim }
+New-Item -ItemType Directory -Force -Path $outShim | Out-Null
+$list = Join-Path $bc "shim-sources.txt"
+Get-ChildItem $shimSrc -Recurse -Filter *.java |
+  ForEach-Object { '"' + $_.FullName.Replace('\', '/') + '"' } |
+  Set-Content -Path $list -Encoding ASCII
+Write-Host "Bien dich shim..."
+& javac -encoding UTF-8 -nowarn -cp $jar -d $outShim "@$list"
+if ($LASTEXITCODE -ne 0) { Write-Host "Bien dich shim loi (xem thong bao o tren)."; exit 1 }
+
+# ---------- 3) chay ----------
+$log = Join-Path $bc "run.log"
+$dbg = if ($Debug) { "true" } else { "false" }
+$jvmExtra = @()
+if ($NoVerify) { $jvmExtra += "-XX:-BytecodeVerificationRemote" }
+Write-Host "Chay bytecode goc. Log: $log"
+$ErrorActionPreference = "Continue"
+& java @jvmExtra "-Dfile.encoding=UTF-8" "-Dpvtk.width=$Width" "-Dpvtk.height=$Height" "-Dpvtk.scale=$Scale" $(if ($FontScale -gt 0) { "-Dpvtk.fontscale=$FontScale" }) "-Dpvtk.debug=$dbg" `
+  -cp "$outShim;$jar;$res" com.pvtk.desktop.Main 2>&1 | ForEach-Object { "$_" } | Tee-Object -FilePath $log
