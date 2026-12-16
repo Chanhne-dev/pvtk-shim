@@ -1,0 +1,7 @@
+{
+  "java.project.sourcePaths": ["src/main/java"],
+  "java.project.referencedLibraries": ["bytecode/classes.jar"],
+  "java.project.outputPath": "bytecode/out-ide",
+  "java.compile.nullAnalysis.mode": "disabled",
+  "files.exclude": { "bytecode/out-ide": true }
+}
