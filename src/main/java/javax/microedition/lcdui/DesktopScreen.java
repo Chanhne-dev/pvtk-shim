@@ -35,8 +35,10 @@ final class DesktopScreen {
     final Object paintLock = new Object();
     private final int w = Config.WIDTH;
     private final int h = Config.HEIGHT;
-    private final BufferedImage buf = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
-    private volatile BufferedImage front = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
+    /** He so ve o do phan giai that (xem Config.RENDER). */
+    private final int rs = Config.RENDER;
+    private final BufferedImage buf = new BufferedImage(w * rs, h * rs, BufferedImage.TYPE_INT_RGB);
+    private volatile BufferedImage front = new BufferedImage(w * rs, h * rs, BufferedImage.TYPE_INT_RGB);
     private volatile Canvas canvas;
     private JFrame frame;
     private ScreenPanel panel;
@@ -103,6 +105,7 @@ final class DesktopScreen {
         frame = new JFrame(title);
         panel = new ScreenPanel();
         frame.setContentPane(panel);
+        frame.setJMenuBar(buildMenuBar());
         frame.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
         frame.addWindowListener(new WindowAdapter() {
             public void windowClosing(WindowEvent e) {
@@ -128,13 +131,128 @@ final class DesktopScreen {
                 });
     }
 
+    /** Menu Option -> IP server (chon) / Edit IP (them, xoa). Mac dinh an, chi hien khi mo menu. */
+    private javax.swing.JMenuBar buildMenuBar() {
+        final javax.swing.JMenu option = new javax.swing.JMenu("Option");
+        final javax.swing.JMenu ipMenu = new javax.swing.JMenu("IP server");
+        javax.swing.JMenuItem edit = new javax.swing.JMenuItem("Edit IP...");
+        option.add(ipMenu);
+        option.add(edit);
+        ipMenu.addMenuListener(new javax.swing.event.MenuListener() {
+            public void menuSelected(javax.swing.event.MenuEvent e) {
+                fillIpMenu(ipMenu);
+            }
+
+            public void menuDeselected(javax.swing.event.MenuEvent e) {
+            }
+
+            public void menuCanceled(javax.swing.event.MenuEvent e) {
+            }
+        });
+        fillIpMenu(ipMenu);
+        edit.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                showEditIpDialog();
+                panel.requestFocusInWindow();
+            }
+        });
+        javax.swing.JMenuBar bar = new javax.swing.JMenuBar();
+        bar.add(option);
+        return bar;
+    }
+
+    private void fillIpMenu(javax.swing.JMenu ipMenu) {
+        ipMenu.removeAll();
+        javax.swing.ButtonGroup group = new javax.swing.ButtonGroup();
+        String sel = com.pvtk.desktop.ServerConfig.selectedText();
+        addIpItem(ipMenu, group, "Server chính (" + com.pvtk.desktop.ServerConfig.MAIN_HOST + ")", null, sel.length() == 0);
+        for (String ip : com.pvtk.desktop.ServerConfig.list()) {
+            addIpItem(ipMenu, group, ip, ip, ip.equals(sel));
+        }
+    }
+
+    private void addIpItem(javax.swing.JMenu menu, javax.swing.ButtonGroup group, String label, final String value,
+            boolean selected) {
+        javax.swing.JRadioButtonMenuItem item = new javax.swing.JRadioButtonMenuItem(label, selected);
+        group.add(item);
+        item.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                String err = com.pvtk.desktop.ServerConfig.select(value);
+                if (err != null) {
+                    javax.swing.JOptionPane.showMessageDialog(frame, err, "IP server", javax.swing.JOptionPane.ERROR_MESSAGE);
+                }
+                panel.requestFocusInWindow();
+            }
+        });
+        menu.add(item);
+    }
+
+    /** Hop thoai them / xoa IP tuy chinh (server chinh co dinh, khong xoa duoc). */
+    private void showEditIpDialog() {
+        final javax.swing.JDialog d = new javax.swing.JDialog(frame, "Edit IP", true);
+        final javax.swing.DefaultListModel<String> model = new javax.swing.DefaultListModel<String>();
+        for (String ip : com.pvtk.desktop.ServerConfig.list()) {
+            model.addElement(ip);
+        }
+        final javax.swing.JList<String> list = new javax.swing.JList<String>(model);
+        list.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        javax.swing.JScrollPane sp = new javax.swing.JScrollPane(list);
+        sp.setPreferredSize(new Dimension(260, 140));
+        javax.swing.JLabel head = new javax.swing.JLabel("Server chính: " + com.pvtk.desktop.ServerConfig.MAIN_HOST + " (cố định)");
+        head.setBorder(javax.swing.BorderFactory.createEmptyBorder(6, 8, 4, 8));
+        javax.swing.JButton add = new javax.swing.JButton("Thêm...");
+        javax.swing.JButton del = new javax.swing.JButton("Xoá");
+        javax.swing.JButton close = new javax.swing.JButton("Đóng");
+        add.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                String t = javax.swing.JOptionPane.showInputDialog(d, "Nhập IP hoặc IP:cổng", "Thêm IP", javax.swing.JOptionPane.PLAIN_MESSAGE);
+                if (t == null) {
+                    return;
+                }
+                String err = com.pvtk.desktop.ServerConfig.add(t);
+                if (err != null) {
+                    javax.swing.JOptionPane.showMessageDialog(d, err, "Thêm IP", javax.swing.JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+                model.clear();
+                for (String ip : com.pvtk.desktop.ServerConfig.list()) {
+                    model.addElement(ip);
+                }
+            }
+        });
+        del.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                String v = list.getSelectedValue();
+                if (v != null) {
+                    com.pvtk.desktop.ServerConfig.remove(v);
+                    model.removeElement(v);
+                }
+            }
+        });
+        close.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                d.dispose();
+            }
+        });
+        javax.swing.JPanel btn = new javax.swing.JPanel();
+        btn.add(add);
+        btn.add(del);
+        btn.add(close);
+        d.getContentPane().add(head, java.awt.BorderLayout.NORTH);
+        d.getContentPane().add(sp, java.awt.BorderLayout.CENTER);
+        d.getContentPane().add(btn, java.awt.BorderLayout.SOUTH);
+        d.pack();
+        d.setLocationRelativeTo(frame);
+        d.setVisible(true);
+    }
+
     Graphics newGraphics() {
-        return new Graphics(buf.createGraphics(), w, h);
+        return new Graphics(buf.createGraphics(), w, h, rs, buf);
     }
 
     /** Goi trong paintLock: chup back buffer thanh khung hinh de EDT ve ma khong can khoa. */
     void present() {
-        BufferedImage copy = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
+        BufferedImage copy = new BufferedImage(w * rs, h * rs, BufferedImage.TYPE_INT_RGB);
         copy.getRaster().setRect(buf.getRaster());
         front = copy;
         if (panel != null) {
@@ -375,9 +493,10 @@ final class DesktopScreen {
             dh = Math.max(1, (int) Math.round(h * s));
             dx = (pw - dw) / 2;
             dy = (ph - dh) / 2;
-            // thu nho hoac ti le le -> noi suy muot (nearest lam chu bi vo); ti le nguyen -> giu net pixel
-            boolean fractional = Math.abs(s - Math.rint(s)) > 0.01;
-            Object hint = s < 0.999 ? RenderingHints.VALUE_INTERPOLATION_BICUBIC
+            // t = ti le tu back buffer (w*rs) ra cua so: 1:1 -> giu net; thu nho -> bicubic; phong to le -> bilinear
+            double t = s / rs;
+            boolean fractional = Math.abs(t - Math.rint(t)) > 0.01;
+            Object hint = t < 0.999 ? RenderingHints.VALUE_INTERPOLATION_BICUBIC
                     : (Config.SMOOTH || fractional) ? RenderingHints.VALUE_INTERPOLATION_BILINEAR
                     : RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR;
             g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, hint);

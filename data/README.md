@@ -1,9 +1,5 @@
 # data/
 
-Thu muc nay de TRONG tren GitHub (tai san game khong duoc dua len).
+[English](README.en.md) | [中文](README.zh.md)
 
-Can co (do `extract-apk.ps1` tu tao ra tu file APK cua ban):
-- `pvtk.apk`      : APK goc cua game WorldOL (ban tu chuan bi, hop le)
-- `classes.dex`   : file dex lay tu APK
-
-Cach tao: `.\extract-apk.ps1 -Apk "C:\duong\dan\pvtk.apk"`
+Thư mục này để TRỐNG trên GitHub. Cần có: `pvtk.apk` (APK gốc, tự chuẩn bị) và `classes.dex`. Tạo bằng `.\scripts\extract-apk.ps1 -Apk "C:\duong\dan\pvtk.apk"`.

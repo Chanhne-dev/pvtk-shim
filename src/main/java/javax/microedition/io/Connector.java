@@ -54,7 +54,11 @@ public class Connector {
             if (colon <= 0) {
                 throw new ConnectionNotFoundException("socket server khong ho tro: " + name);
             }
-            return new SocketConnectionImpl(hp.substring(0, colon), Integer.parseInt(hp.substring(colon + 1)));
+            String[] t = com.pvtk.desktop.ServerConfig.resolve(hp.substring(0, colon), Integer.parseInt(hp.substring(colon + 1)));
+            if (!t[0].equals(hp.substring(0, colon)) || !t[1].equals(hp.substring(colon + 1))) {
+                com.pvtk.desktop.Debug.warn("SERVER TUY CHINH: " + hp + " -> " + t[0] + ":" + t[1]);
+            }
+            return new SocketConnectionImpl(t[0], Integer.parseInt(t[1]));
         }
         if (lower.startsWith("file://")) {
             return new FileConnectionImpl(name, mode);

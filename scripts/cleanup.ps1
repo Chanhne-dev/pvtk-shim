@@ -1,8 +1,8 @@
 <#
-  Xoa cac thu muc cu (pvtk, pvtk-desktop) sau khi da gom du lieu vao pvtk-shim bang extract-apk.ps1.
+  Xoa cac thu muc cu (pvtk, pvtk-desktop) sau khi da gom du lieu vao pvtk-shim bang scripts\extract-apk.ps1.
   Mac dinh CHI LIET KE. Them -Run de xoa that (dua vao Thung rac, khoi phuc duoc).
-    .\cleanup.ps1
-    .\cleanup.ps1 -Run
+    .\scripts\cleanup.ps1
+    .\scripts\cleanup.ps1 -Run
 #>
 param(
   [string]$Root = "F:\source-code\Java",
@@ -12,11 +12,11 @@ Add-Type -AssemblyName Microsoft.VisualBasic
 $shim = Join-Path $Root "pvtk-shim"
 
 # Kiem tra pvtk-shim da du do chay truoc khi cho xoa
-$need = @("resources\ani", "resources\ui", "data\classes.dex", "data\pvtk.apk", "bytecode\classes.jar", "run-bytecode.ps1", "src\main\java")
+$need = @("resources\ani", "resources\ui", "data\classes.dex", "data\pvtk.apk", "bytecode\classes.jar", "scripts\run-bytecode.ps1", "src\main\java")
 $miss = $need | Where-Object { -not (Test-Path (Join-Path $shim $_)) }
 if ($miss) {
   Write-Host "pvtk-shim chua du, KHONG xoa gi. Thieu: $($miss -join ', ')"
-  Write-Host "Chay .\extract-apk.ps1 (va run-bytecode.ps1 neu thieu classes.jar) truoc."
+  Write-Host "Chay .\scripts\extract-apk.ps1 (va scripts\run-bytecode.ps1 neu thieu classes.jar) truoc."
   exit 1
 }
 

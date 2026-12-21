@@ -34,14 +34,35 @@ public class Graphics {
     private int tx;
     private int ty;
 
+    /** He so ve o do phan giai that (1 = nhu cu). Toa do game van la toa do logic. */
+    private final int rs;
+    /** Anh nen (de copyArea khi rs > 1), co the null. */
+    private final BufferedImage target;
+
     Graphics(java.awt.Graphics2D g2, int w, int h) {
+        this(g2, w, h, 1, null);
+    }
+
+    Graphics(java.awt.Graphics2D g2, int w, int h, int renderScale, BufferedImage target) {
         this.g2 = g2;
         this.surfaceW = w;
         this.surfaceH = h;
-        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
+        this.rs = Math.max(1, renderScale);
+        this.target = target;
+        boolean hi = rs > 1;
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                hi ? RenderingHints.VALUE_ANTIALIAS_ON : RenderingHints.VALUE_ANTIALIAS_OFF);
         g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-        g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
-        g2.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_SPEED);
+        g2.setRenderingHint(RenderingHints.KEY_FRACTIONALMETRICS,
+                hi ? RenderingHints.VALUE_FRACTIONALMETRICS_ON : RenderingHints.VALUE_FRACTIONALMETRICS_DEFAULT);
+        g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
+                hi && com.pvtk.desktop.Config.IMG_SMOOTH ? RenderingHints.VALUE_INTERPOLATION_BILINEAR
+                        : RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+        g2.setRenderingHint(RenderingHints.KEY_RENDERING,
+                hi ? RenderingHints.VALUE_RENDER_QUALITY : RenderingHints.VALUE_RENDER_SPEED);
+        if (hi) {
+            g2.scale(rs, rs);
+        }
         g2.setClip(0, 0, w, h);
         setColor(0);
         g2.setFont(font.awtFont());
@@ -240,7 +261,7 @@ public class Graphics {
         } else {
             base = y + font.getBaselinePosition();
         }
-        g2.drawString(str, left, base);
+        font.draw(g2, str, left, base);
     }
 
     public void drawSubstring(String str, int offset, int length, int x, int y, int anchor) {
@@ -278,7 +299,37 @@ public class Graphics {
             throw new NullPointerException("img");
         }
         int[] p = anchorImage(x, y, img.getWidth(), img.getHeight(), anchor);
-        g2.drawImage(img.getBufferedImage(), p[0], p[1], null);
+        if (rs == 1 && img.hd() == null) {
+            g2.drawImage(img.getBufferedImage(), p[0], p[1], null);
+            return;
+        }
+        blit(img, 0, 0, img.getWidth(), img.getHeight(), 0, p[0], p[1]);
+    }
+
+    /**
+     * Ve vung (xs,ys,w,h) (toa do logic cua anh) len (dx,dy) theo MIDP transform. Dung ban HD neu co:
+     * vung nguon HD = vung logic * he so; ket qua van chiem dung w x h don vi logic.
+     */
+    private void blit(Image src, int xs, int ys, int w, int h, int transform, int dx, int dy) {
+        BufferedImage lo = src.getBufferedImage();
+        BufferedImage hd = src.hdFor(rs);
+        BufferedImage use = hd != null ? hd : lo;
+        double kx = use.getWidth() / (double) lo.getWidth();
+        double ky = use.getHeight() / (double) lo.getHeight();
+        int sx0 = (int) Math.round(xs * kx);
+        int sy0 = (int) Math.round(ys * ky);
+        int sx1 = Math.min(use.getWidth(), (int) Math.round((xs + w) * kx));
+        int sy1 = Math.min(use.getHeight(), (int) Math.round((ys + h) * ky));
+        int sw = sx1 - sx0;
+        int sh = sy1 - sy0;
+        if (sw <= 0 || sh <= 0) {
+            return;
+        }
+        AffineTransform at = new AffineTransform();
+        at.translate(dx, dy);
+        at.concatenate(Image.matrix(transform, w, h));
+        at.scale(w / (double) sw, h / (double) sh);
+        g2.drawImage(use.getSubimage(sx0, sy0, sw, sh), at, null);
     }
 
     public void drawRegion(Image src, int xSrc, int ySrc, int w, int h, int transform, int xDest, int yDest,
@@ -315,6 +366,10 @@ public class Graphics {
         }
         boolean swap = transform >= 4;
         int[] p = anchorImage(xDest, yDest, swap ? h : w, swap ? w : h, anchor);
+        if (rs > 1 || src.hd() != null) {
+            blit(src, xSrc, ySrc, w, h, transform, p[0], p[1]);
+            return;
+        }
         BufferedImage bi = src.getBufferedImage();
         if (transform == 0) {
             g2.drawImage(bi, p[0], p[1], p[0] + w, p[1] + h, xSrc, ySrc, xSrc + w, ySrc + h, null);
@@ -347,6 +402,22 @@ public class Graphics {
 
     public void copyArea(int xSrc, int ySrc, int width, int height, int xDest, int yDest, int anchor) {
         int[] p = anchorImage(xDest, yDest, width, height, anchor);
+        if (rs > 1 && target != null) {
+            // Graphics2D.copyArea khong dung duoc khi co phep phong to: sao chep truc tiep tren anh nen
+            int sx = (xSrc + tx) * rs;
+            int sy = (ySrc + ty) * rs;
+            int sw = Math.min(width * rs, target.getWidth() - sx);
+            int sh = Math.min(height * rs, target.getHeight() - sy);
+            if (sx < 0 || sy < 0 || sw <= 0 || sh <= 0) {
+                return;
+            }
+            BufferedImage part = new BufferedImage(sw, sh, BufferedImage.TYPE_INT_RGB);
+            part.getRaster().setRect(-sx, -sy, target.getRaster());
+            java.awt.Graphics2D d = target.createGraphics();
+            d.drawImage(part, (p[0] + tx) * rs, (p[1] + ty) * rs, null);
+            d.dispose();
+            return;
+        }
         g2.copyArea(xSrc, ySrc, width, height, p[0] - xSrc, p[1] - ySrc);
     }
 
@@ -365,6 +436,7 @@ public class Graphics {
             w = Math.round(image.getWidth() * s);
             h = Math.round(image.getHeight() * s);
         }
-        g2.drawImage(image.getBufferedImage(), 0, 0, w, h, null);
+        BufferedImage use = image.hdFor(rs) != null ? image.hdFor(rs) : image.getBufferedImage();
+        g2.drawImage(use, 0, 0, w, h, null);
     }
 }

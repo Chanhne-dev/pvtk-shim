@@ -6,21 +6,76 @@ import java.io.File;
 public final class Config {
     /** Kich thuoc man hinh logic cua game (px). */
     public static final int WIDTH = Integer.getInteger("pvtk.width", 480);
-    public static final int HEIGHT = Integer.getInteger("pvtk.height", 320);
-    /** He so phong to cua so luc mo. */
-    public static final double SCALE = Double.parseDouble(System.getProperty("pvtk.scale", "2"));
+    public static final int HEIGHT = Integer.getInteger("pvtk.height", 720);
+    /**
+     * He so phong to cua so luc mo. "auto" = to nhat co the ma van vua man hinh. Gia tri so bi gioi han de cua so
+     * khong tran man hinh (tat: -Dpvtk.fit=false).
+     */
+    public static final double SCALE = scale();
     /** true = phong to muot (bilinear), false = giu pixel ro net. */
     public static final boolean SMOOTH = Boolean.getBoolean("pvtk.smooth");
     /** Font dung de ve chu (de trong = Dialog, ho tro CJK tuy he dieu hanh). */
     public static final String FONT = System.getProperty("pvtk.font", "Dialog");
+    /** File font (.ttf/.otf) dung cho TOAN BO chu trong game; uu tien hon FONT. Hoac dat file vao resources/fonts/game.ttf (.otf). */
+    /** Co chu toi thieu (px logic) - tang de nhan nho de doc hon voi font hep (-Dpvtk.fontmin=15). */
+    public static final int FONT_MIN = Math.max(0, Integer.getInteger("pvtk.fontmin", 0));
+    public static final String FONT_FILE = System.getProperty("pvtk.fontfile", "");
     /**
      * He so phong chu theo do phan giai (mac dinh tu dong: man 320x480 -> 1.0, 720x1280 -> 2.25).
      * Dat -Dpvtk.fontscale=1.5 de chinh tay; 1 = giu co chu goc.
      */
     public static final double FONT_SCALE = fontScale();
+    /**
+     * He so ve o do phan giai that: back buffer = WIDTH*RENDER x HEIGHT*RENDER, chu va hinh ve bang vector
+     * o do phan giai that (net hon nhieu so voi phong to anh nho). Mac dinh = lam tron len cua SCALE
+     * (SCALE 1 -> 1, 1.5 -> 2, 2 -> 2). Dat -Dpvtk.render=N (1..4) de chinh tay.
+     */
+    public static final int RENDER = render();
+    /** Anh khong co ban HD: noi suy muot khi RENDER > 1 (tat: -Dpvtk.imgsmooth=false). */
+    public static final boolean IMG_SMOOTH = !"false".equalsIgnoreCase(System.getProperty("pvtk.imgsmooth"));
+    /** Thu muc anh HD (do AI phong to): src = anh nguon da xuat, out = anh da phong to. */
+    public static final File HD_DIR = new File(System.getProperty("pvtk.hddir",
+            new File(System.getProperty("user.home"), ".pvtk" + File.separator + "hd").getPath()));
+    /** true = xuat moi anh game giai ma ra HD_DIR/src de dem di phong to. */
+    public static final boolean HD_DUMP = Boolean.getBoolean("pvtk.hddump");
+    /** false = khong dung anh HD (-Dpvtk.hd=false). */
+    public static final boolean HD_USE = !"false".equalsIgnoreCase(System.getProperty("pvtk.hd"));
     public static final File HOME = new File(System.getProperty("user.home"), ".pvtk");
     public static final File RMS_DIR = new File(HOME, "rms");
     public static final File FS_DIR = new File(HOME, "fs");
+
+    private static double scale() {
+        String p = System.getProperty("pvtk.scale", "1").trim();
+        boolean auto = p.equalsIgnoreCase("auto");
+        double want = auto ? 4 : Double.parseDouble(p);
+        if (!auto && "false".equalsIgnoreCase(System.getProperty("pvtk.fit"))) {
+            return want;
+        }
+        if (java.awt.GraphicsEnvironment.isHeadless()) {
+            return auto ? 1 : want;
+        }
+        try {
+            java.awt.Rectangle b = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+            // tru vien cua so + thanh tieu de + thanh menu
+            double fit = Math.min((b.width - 24) / (double) WIDTH, (b.height - 100) / (double) HEIGHT);
+            fit = Math.floor(fit * 20) / 20; // lam tron xuong 0.05
+            double s = Math.max(0.5, Math.min(want, fit));
+            if (s < want) {
+                System.out.println("[pvtk] Scale " + (auto ? "auto" : want) + " -> " + s + " (vua man hinh " + b.width + "x" + b.height + ")");
+            }
+            return s;
+        } catch (Throwable t) {
+            return auto ? 1 : want;
+        }
+    }
+
+    private static int render() {
+        Integer v = Integer.getInteger("pvtk.render");
+        if (v != null) {
+            return Math.max(1, Math.min(4, v.intValue()));
+        }
+        return Math.max(1, Math.min(4, (int) Math.ceil(SCALE - 0.01)));
+    }
 
     private static double fontScale() {
         String v = System.getProperty("pvtk.fontscale");

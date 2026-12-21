@@ -14,6 +14,81 @@ import javax.imageio.ImageIO;
 public class Image {
     private final BufferedImage bi;
     private final boolean mutable;
+    /** Ban HD (do AI phong to) cua anh nay, boi so nguyen kich thuoc, hoac null. */
+    private BufferedImage hd;
+
+    /** Bat bien: giai ma tu du lieu -> gan anh HD neu co / xuat anh nguon neu dang -Dpvtk.hddump. */
+    private static Image decoded(BufferedImage argb) {
+        Image im = new Image(argb, false);
+        if (com.pvtk.desktop.HdStore.ACTIVE) {
+            try {
+                String key = com.pvtk.desktop.HdStore.key(argb);
+                com.pvtk.desktop.HdStore.dump(key, argb);
+                if (com.pvtk.desktop.Config.HD_USE) {
+                    im.hd = com.pvtk.desktop.HdStore.lookup(key, argb.getWidth(), argb.getHeight());
+                }
+            } catch (RuntimeException e) {
+                com.pvtk.desktop.Debug.warn("HD loi: " + e);
+            }
+        }
+        return im;
+    }
+
+    /** Anh HD hoac null. */
+    BufferedImage hd() {
+        return hd;
+    }
+
+    private BufferedImage hdCache;
+    private int hdCacheRs;
+
+    /**
+     * Anh HD da chuan bi de ve voi he so ve rs: neu anh HD lon hon (w*rs x h*rs) thi thu nho chat luong cao
+     * (trung binh vung, nhieu buoc, alpha nhan san) thay vi de Java2D thu nho thang (bi rang cua, vien den).
+     * Tra ve null neu khong co anh HD.
+     */
+    synchronized BufferedImage hdFor(int rs) {
+        if (hd == null) {
+            return null;
+        }
+        if (hdCache != null && hdCacheRs == rs) {
+            return hdCache;
+        }
+        int tw = bi.getWidth() * rs;
+        int th = bi.getHeight() * rs;
+        BufferedImage cur = toPre(hd);
+        while (cur.getWidth() > tw || cur.getHeight() > th) {
+            int nw = Math.max(tw, (cur.getWidth() + 1) / 2);
+            int nh = Math.max(th, (cur.getHeight() + 1) / 2);
+            if (cur.getWidth() <= tw * 2 && cur.getHeight() <= th * 2) {
+                nw = tw;
+                nh = th;
+            }
+            BufferedImage n = new BufferedImage(nw, nh, BufferedImage.TYPE_INT_ARGB_PRE);
+            Graphics2D g = n.createGraphics();
+            g.setComposite(AlphaComposite.Src);
+            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+            g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+            g.drawImage(cur, 0, 0, nw, nh, null);
+            g.dispose();
+            cur = n;
+        }
+        hdCache = cur;
+        hdCacheRs = rs;
+        return cur;
+    }
+
+    private static BufferedImage toPre(BufferedImage src) {
+        if (src.getType() == BufferedImage.TYPE_INT_ARGB_PRE) {
+            return src;
+        }
+        BufferedImage out = new BufferedImage(src.getWidth(), src.getHeight(), BufferedImage.TYPE_INT_ARGB_PRE);
+        Graphics2D g = out.createGraphics();
+        g.setComposite(AlphaComposite.Src);
+        g.drawImage(src, 0, 0, null);
+        g.dispose();
+        return out;
+    }
 
     Image(BufferedImage bi, boolean mutable) {
         this.bi = bi;
@@ -74,7 +149,7 @@ public class Image {
         if (b == null) {
             throw new IOException("khong doc duoc anh");
         }
-        return new Image(toArgb(b), false);
+        return decoded(toArgb(b));
     }
 
     public static Image createImage(byte[] imageData, int imageOffset, int imageLength) {
@@ -116,7 +191,7 @@ public class Image {
             com.pvtk.desktop.Debug.dumpBad(imageData, imageOffset, imageLength);
             throw new IllegalArgumentException("du lieu anh khong hop le");
         }
-        return new Image(toArgb(b), false);
+        return decoded(toArgb(b));
     }
 
     public static Image createImage(Image source) {

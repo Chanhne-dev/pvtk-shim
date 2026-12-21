@@ -6,10 +6,10 @@
     bytecode\classes.jar  (chuyen dex -> jar bang enjarify; tu tai enjarify neu chua co)
   Yeu cau: Windows PowerShell, JDK 8+, Python 3 (cho enjarify), Git hoac ket noi mang de tai enjarify.
   Dung:
-    .\extract-apk.ps1 -Apk "C:\duong\dan\pvtk.apk"
-    .\extract-apk.ps1 -Apk "C:\pvtk.apk" -Old "F:\source-code\Java"   # dung lai classes.jar cu cho nhanh
-    .\extract-apk.ps1 -Apk "C:\pvtk.apk" -SkipJar                      # chi giai nen, khong chuyen jar
-  Sau do: .\run-bytecode.ps1 -Width 480 -Height 720 -Scale 1
+    .\scripts\extract-apk.ps1 -Apk "C:\duong\dan\pvtk.apk"
+    .\scripts\extract-apk.ps1 -Apk "C:\pvtk.apk" -Old "F:\source-code\Java"   # dung lai classes.jar cu cho nhanh
+    .\scripts\extract-apk.ps1 -Apk "C:\pvtk.apk" -SkipJar                      # chi giai nen, khong chuyen jar
+  Sau do: .\scripts\run-bytecode.ps1 -Width 480 -Height 720 -Scale 1
 #>
 param(
   [string]$Apk = "",
@@ -20,7 +20,7 @@ param(
 )
 $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$root = $PSScriptRoot
+$root = Split-Path -Parent $PSScriptRoot
 $data = Join-Path $root "data"
 $res  = Join-Path $root "resources"
 $bc   = Join-Path $root "bytecode"
@@ -32,7 +32,7 @@ $apkLocal = Join-Path $data "pvtk.apk"
 if ($Apk -eq "") {
   if (Test-Path $apkLocal) { $Apk = $apkLocal }
   elseif ($Old -ne "" -and (Test-Path (Join-Path $Old "pvtk\pvtk.apk"))) { $Apk = Join-Path $Old "pvtk\pvtk.apk" }
-  else { Write-Host "Chua co APK. Dung: .\extract-apk.ps1 -Apk <duong dan toi pvtk.apk>"; exit 1 }
+  else { Write-Host "Chua co APK. Dung: .\scripts\extract-apk.ps1 -Apk <duong dan toi pvtk.apk>"; exit 1 }
 }
 if (-not (Test-Path $Apk)) { Write-Host "Khong thay APK: $Apk"; exit 1 }
 if ((Resolve-Path $Apk).Path -ne $apkLocal) { Copy-Item -Force $Apk $apkLocal }
@@ -84,4 +84,4 @@ if (Test-Path $jar) { Remove-Item -Force $jar }
 Push-Location $Enjarify
 try { & python -O -m enjarify.main (Join-Path $data "classes.dex") -f -o $jar } finally { Pop-Location }
 if (-not (Test-Path $jar)) { Write-Host "Khong tao duoc jar."; exit 1 }
-Write-Host "Xong. Chay thu: .\run-bytecode.ps1  |  Dong goi jar/exe: .\build-dist.ps1"
+Write-Host "Xong. Chay thu: .\scripts\run-bytecode.ps1  |  Dong goi jar/exe: .\scripts\build-dist.ps1"

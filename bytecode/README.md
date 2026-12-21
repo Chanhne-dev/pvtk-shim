@@ -1,6 +1,5 @@
 # bytecode/
 
-Thu muc nay de TRONG tren GitHub.
+[English](README.en.md) | [中文](README.zh.md)
 
-Can co: `classes.jar` = code game da chuyen tu `data\classes.dex` bang enjarify (extract-apk.ps1 tu lam, can Python 3).
-File sinh ra khi chay: `out-shim\`, `run.log`, `shim-sources.txt` (xoa duoc).
+Thư mục này để TRỐNG trên GitHub. Cần có: `classes.jar` (code game chuyển từ `data\classes.dex` bằng enjarify, do `scripts\extract-apk.ps1` tạo, cần Python 3). File sinh ra khi chạy: `out-shim\`, `run.log`, `shim-sources.txt` (xóa được).

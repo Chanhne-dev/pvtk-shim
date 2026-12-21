@@ -5,7 +5,7 @@
 
   Buoc 1 (chi lam mot lan): tai dex2jar (ThexXTURBOXx/dex2jar, muc Releases, file dex-tools-*.zip), giai nen.
   Buoc 2: chay
-    powershell -ExecutionPolicy Bypass -File .\run-bytecode.ps1 -Dest "F:\source-code\Java\pvtk-desktop" `
+    powershell -ExecutionPolicy Bypass -File .\scripts\run-bytecode.ps1 -Dest "F:\source-code\Java\pvtk-desktop" `
         -Dex2Jar "F:\tools\dex-tools" -Dex "F:\source-code\Java\pvtk\apk_raw\classes.dex" `
         -Width 320 -Height 480 -Scale 1 -Debug
   Lan sau chi can: -Dest ... -Width ... (jar da co trong <Dest>\bytecode\classes.jar)
@@ -18,20 +18,28 @@ param(
   [switch]$Diag,
   [string]$Dex = "",
   [int]$Width = 480,
-  [int]$Height = 320,
-  [double]$Scale = 2,
+  [int]$Height = 720,
+  [string]$Scale = "1",   # so (1, 1.5) hoac "auto" = to nhat vua man hinh
   [double]$FontScale = 0,
+  [string]$Font = "",          # ten font he thong (vd "Segoe UI", "Microsoft YaHei")
+  [string]$FontFile = "",      # hoac duong dan file .ttf/.otf (ap dung cho TOAN BO chu)
+  [int]$FontMin = 0,           # co chu toi thieu (px), vd 15: nhan nho de doc hon
+  [int]$Render = 0,            # he so ve o do phan giai that (1..4); 0 = tu dong theo -Scale
+  [switch]$HdDump,             # xuat anh game ra ~/.pvtk/hd/src de AI phong to (xem scripts\upscale-assets.ps1)
+  [switch]$NoHd,               # khong dung anh HD
+  [string]$HdDir = "",         # thu muc HD (mac dinh ~/.pvtk/hd)
   [switch]$Reconvert,
   [switch]$NoVerify,
   [switch]$Debug
 )
 $ErrorActionPreference = "Stop"
-# Mac dinh dung chinh thu muc pvtk-shim (xem extract-apk.ps1): resources\, data\classes.dex, bytecode\
-if ($Dest -eq "") { $Dest = $PSScriptRoot }
-if ($Dex -eq "") { $Dex = Join-Path $PSScriptRoot "data\classes.dex" }
-if ($Enjarify -eq "" -and (Test-Path (Join-Path $PSScriptRoot "tools\enjarify\enjarify\main.py"))) { $Enjarify = Join-Path $PSScriptRoot "tools\enjarify" }
+$RepoRoot = Split-Path -Parent $PSScriptRoot   # goc repo (script nam trong scripts\)
+# Mac dinh dung chinh thu muc pvtk-shim (xem scripts\extract-apk.ps1): resources\, data\classes.dex, bytecode\
+if ($Dest -eq "") { $Dest = $RepoRoot }
+if ($Dex -eq "") { $Dex = Join-Path $RepoRoot "data\classes.dex" }
+if ($Enjarify -eq "" -and (Test-Path (Join-Path $RepoRoot "tools\enjarify\enjarify\main.py"))) { $Enjarify = Join-Path $RepoRoot "tools\enjarify" }
 if (-not (Test-Path (Join-Path $Dest "resources")) -and -not (Test-Path (Join-Path $Dest "src\main\resources"))) {
-  Write-Host "Chua co thu muc resources. Chay truoc: .\extract-apk.ps1 -Apk <duong dan pvtk.apk>"; exit 1
+  Write-Host "Chua co thu muc resources. Chay truoc: .\scripts\extract-apk.ps1 -Apk <duong dan pvtk.apk>"; exit 1
 }
 
 $bc  = Join-Path $Dest "bytecode"
@@ -39,7 +47,7 @@ $jar = Join-Path $bc "classes.jar"
 $res = Join-Path $Dest "resources"
 if (-not (Test-Path $res)) { $res = Join-Path $Dest "src\main\resources" }
 $outShim = Join-Path $bc "out-shim"
-$shimSrc = Join-Path $PSScriptRoot "src\main\java"
+$shimSrc = Join-Path $RepoRoot "src\main\java"
 
 # ---------- 1) dex -> jar ----------
 if ($Reconvert -or -not (Test-Path $jar)) {
@@ -98,5 +106,13 @@ $jvmExtra = @()
 if ($NoVerify) { $jvmExtra += "-XX:-BytecodeVerificationRemote" }
 Write-Host "Chay bytecode goc. Log: $log"
 $ErrorActionPreference = "Continue"
-& java @jvmExtra "-Dfile.encoding=UTF-8" "-Dpvtk.width=$Width" "-Dpvtk.height=$Height" "-Dpvtk.scale=$Scale" $(if ($FontScale -gt 0) { "-Dpvtk.fontscale=$FontScale" }) "-Dpvtk.debug=$dbg" `
+$hdOpts = @()
+if ($Render -gt 0) { $hdOpts += "-Dpvtk.render=$Render" }
+if ($HdDump) { $hdOpts += "-Dpvtk.hddump=true" }
+if ($Font -ne "") { $hdOpts += "-Dpvtk.font=$Font" }
+if ($FontMin -gt 0) { $hdOpts += "-Dpvtk.fontmin=$FontMin" }
+if ($FontFile -ne "") { $hdOpts += "-Dpvtk.fontfile=$FontFile" }
+if ($NoHd) { $hdOpts += "-Dpvtk.hd=false" }
+if ($HdDir -ne "") { $hdOpts += "-Dpvtk.hddir=$HdDir" }
+& java @jvmExtra @hdOpts "-Dfile.encoding=UTF-8" "-Dpvtk.width=$Width" "-Dpvtk.height=$Height" "-Dpvtk.scale=$Scale" $(if ($FontScale -gt 0) { "-Dpvtk.fontscale=$FontScale" }) "-Dpvtk.debug=$dbg" `
   -cp "$outShim;$jar;$res" com.pvtk.desktop.Main 2>&1 | ForEach-Object { "$_" } | Tee-Object -FilePath $log

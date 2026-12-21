@@ -1,6 +1,5 @@
 # resources/
 
-Thu muc nay de TRONG tren GitHub.
+[English](README.en.md) | [中文](README.zh.md)
 
-Can co (do `extract-apk.ps1` giai nen tu APK): `ani\`, `common\`, `logo\`, `map\`, `ui\`, `jad.properties`, `p.ini`, `xieyi.html`.
-Day la tai nguyen game dang chay; build-dist.ps1 dong goi chung vao pvtk.jar / PvtkShim.exe.
+Thư mục này để TRỐNG trên GitHub. Cần có (do `scripts\extract-apk.ps1` giải nén từ APK): `ani\`, `common\`, `logo\`, `map\`, `ui\`, `jad.properties`, `p.ini`, `xieyi.html`. `scripts\build-dist.ps1` đóng gói chúng vào `pvtk.jar` và `PvtkShim.exe`.
