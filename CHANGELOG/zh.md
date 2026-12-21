@@ -2,9 +2,10 @@
 
 [Tiếng Việt](vi.md) | [English](en.md) | [README](../README.zh.md)
 
-版本号使用内部构建编号（11 至 35）。
+版本号使用内部构建编号（11 至 36）。
 
 ## 最新
+- 构建 36：放大后的 HD 图片保存在 `resources\hd\`（此前为 `%USERPROFILE%\.pvtk\hd\out`）；旧图片自动导入，`extract-apk.ps1` 保留 `hd\`，`build-dist.ps1` 与其他资源一起打包。
 - 构建 35：目录整理：`CHANGELOG/` 存放更新日志，`scripts/` 存放 `.ps1` 脚本（在仓库根目录运行：`.\scripts\run-bytecode.ps1`）。
 - 构建 34：窗口自动限制在屏幕范围内（`-Scale 1.5` 不再溢出）；`-Scale auto` 选择屏幕能容纳的最大缩放。
 - 构建 33：HD 图片使用高质量滤波（区域平均、预乘 alpha）缩小，取代会产生锯齿和黑边的直接缩小。

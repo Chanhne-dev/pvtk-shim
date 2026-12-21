@@ -63,7 +63,7 @@ Mặc định ẩn. Mở menu **Option** ở đầu cửa sổ game:
 - **Icon/ảnh bằng AI (Real-ESRGAN)**: ảnh game là bitmap nhỏ nên cần AI phóng to. Chạy trên máy bạn (cần GPU hỗ trợ Vulkan):
   0. (Tùy chọn, không cần chơi game) `.\scripts\upscale-assets.ps1 -FromResources` xuất sẵn mọi file `.png` trong `resources\` sang `hd\src` (cần chạy `scripts\run-bytecode.ps1` một lần trước). Ảnh nằm trong gói `.pd` thì chỉ xuất được ở bước 1.
   1. `.\scripts\run-bytecode.ps1 -HdDump` rồi chơi, vào nhiều màn hình: mỗi ảnh game giải mã được xuất ra `%USERPROFILE%\.pvtk\hd\src`.
-  2. `.\scripts\upscale-assets.ps1` tự tải Real-ESRGAN (model `realesrgan-x4plus-anime`, x4) và phóng to ảnh mới vào `hd\out`. Chạy lại được, chỉ xử lý ảnh mới (`-Force` để làm lại).
+  2. `.\scripts\upscale-assets.ps1` tự tải Real-ESRGAN (model `realesrgan-x4plus-anime`, x4) và phóng to ảnh mới vào `resources\hd\` (cùng thư mục tài nguyên; ảnh HD cũ ở `%USERPROFILE%\.pvtk\hd\out` được tự nhập vào). Chạy lại được, chỉ xử lý ảnh mới (`-Force` để làm lại).
   3. `.\scripts\run-bytecode.ps1 -Scale 1.5`: game tự dùng ảnh HD nếu có (tắt: `-NoHd`).
   4. `.\scripts\build-dist.ps1`: đóng gói ảnh HD vào `pvtk.jar` / `PvtkShim.exe` (`-HdDir` để chỉ thư mục khác).
 - Vì sao vào game nhìn không nét bằng file ảnh HD: game vẽ icon ở kích thước logic nhỏ (khoảng 40-50px). Ở `-Scale 1` cửa sổ chỉ có đúng chừng đó điểm ảnh nên ảnh HD bị thu nhỏ lại. Muốn thấy độ nét HD cần nhiều điểm ảnh hơn: `-Scale 1.5` hoặc `-Scale 2` (cửa sổ to hơn). Từ Bản 33 ảnh HD được thu nhỏ bằng lọc chất lượng cao (không còn răng cưa/viền đen).

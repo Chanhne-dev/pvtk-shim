@@ -44,7 +44,7 @@ if (Test-Path $tmp) { Remove-Item -Recurse -Force $tmp }
 if (-not (Test-Path (Join-Path $tmp "classes.dex"))) { Write-Host "APK khong co classes.dex"; exit 1 }
 Copy-Item -Force (Join-Path $tmp "classes.dex") (Join-Path $data "classes.dex")
 New-Item -ItemType Directory -Force -Path $res | Out-Null
-Get-ChildItem $res -Force | Where-Object { $_.Name -ne "README.md" } | Remove-Item -Recurse -Force
+Get-ChildItem $res -Force | Where-Object { $_.Name -ne "README.md" -and $_.Name -ne "hd" }   # giu lai hd\ (anh HD do AI phong to) | Remove-Item -Recurse -Force
 foreach ($d in "ani","common","logo","map","ui") {
   $src = Join-Path $tmp $d
   if (Test-Path $src) { Copy-Item -Recurse -Force $src (Join-Path $res $d) }

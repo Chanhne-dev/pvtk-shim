@@ -2,9 +2,10 @@
 
 [Tiếng Việt](vi.md) | [中文](zh.md) | [README](../README.en.md)
 
-Versions use internal build numbers (11 to 35).
+Versions use internal build numbers (11 to 36).
 
 ## Latest
+- Build 36: upscaled HD images are stored in `resources\hd\` (previously `%USERPROFILE%\.pvtk\hd\out`); old images are imported automatically, `extract-apk.ps1` keeps `hd\`, `build-dist.ps1` bundles it with the other assets.
 - Build 35: folder reorganization: `CHANGELOG/` holds the changelogs, `scripts/` holds the `.ps1` files (run from the repo root: `.\scripts\run-bytecode.ps1`).
 - Build 34: the window is clamped to fit the screen (no overflow with `-Scale 1.5`); `-Scale auto` picks the largest size that fits.
 - Build 33: HD images are downscaled with a high-quality filter (area averaging, premultiplied alpha) instead of a direct shrink that caused jaggies and dark fringes.

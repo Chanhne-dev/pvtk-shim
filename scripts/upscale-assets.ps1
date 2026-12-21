@@ -4,7 +4,7 @@
   Quy trinh:
     0) (tuy chon) .\scripts\upscale-assets.ps1 -FromResources   # xuat san moi file .png trong resources\ (khong can choi game)
     1) .\scripts\run-bytecode.ps1 -HdDump        # choi game, vao nhieu man hinh; moi anh duoc xuat ra ~/.pvtk/hd/src (can cho anh trong goi .pd)
-    2) .\scripts\upscale-assets.ps1              # phong to cac anh chua xu ly -> ~/.pvtk/hd/out (chay lai duoc, chi xu ly anh moi)
+    2) .\scripts\upscale-assets.ps1              # phong to cac anh chua xu ly -> resources\hd\ (chay lai duoc, chi xu ly anh moi)
     3) .\scripts\run-bytecode.ps1 -Scale 1.5     # game tu dung anh HD neu co (tat: -NoHd)
     4) .\scripts\build-dist.ps1                  # dong goi anh HD vao pvtk.jar / PvtkShim.exe
 
@@ -12,7 +12,8 @@
     -Tool   duong dan realesrgan-ncnn-vulkan.exe (bo trong = tu tai vao tools\realesrgan)
     -Model  mac dinh realesrgan-x4plus-anime (hop hinh ve/game). Cac model khac trong thu muc models: realesr-animevideov3, realesrgan-x4plus
     -Factor he so phong to 2/3/4 (mac dinh 4; realesr-animevideov3 ho tro 2,3,4; x4plus chi 4)
-    -HdDir  thu muc HD (mac dinh %USERPROFILE%\.pvtk\hd)
+    -HdDir  thu muc lam viec HD, chua src\ (mac dinh %USERPROFILE%\.pvtk\hd)
+    -OutDir noi luu anh HD da phong to (mac dinh resources\hd trong du an; game va build-dist tu dung/dong goi)
     -Force  xu ly lai ca anh da co
   Luu y: can GPU ho tro Vulkan. Anh HD phai la boi so nguyen cua anh goc (2x, 3x, 4x) - tool nay dam bao dieu do.
   Chu ve bang font (drawString) la vector nen khong can phong to; chi chu nam TRONG anh moi duoc AI xu ly.
@@ -22,6 +23,7 @@ param(
   [string]$Model = "realesrgan-x4plus-anime",
   [ValidateSet(2, 3, 4)][int]$Factor = 4,
   [string]$HdDir = "",
+  [string]$OutDir = "",
   [switch]$Force,
   [switch]$FromResources,   # truoc khi phong to: xuat moi file .png trong resources\ sang hd\src (khong can choi game)
   [string]$Resources = ""
@@ -30,12 +32,13 @@ $ErrorActionPreference = "Stop"
 $RepoRoot = Split-Path -Parent $PSScriptRoot   # goc repo (script nam trong scripts\)
 if ($HdDir -eq "") { $HdDir = Join-Path $env:USERPROFILE ".pvtk\hd" }
 $src = Join-Path $HdDir "src"
-$out = Join-Path $HdDir "out"
+if ($OutDir -eq "") { $OutDir = Join-Path $RepoRoot "resources\hd" }
+$out = $OutDir
 if ($FromResources) {
   if ($Resources -eq "") { $Resources = Join-Path $RepoRoot "resources" }
   $shimOut = Join-Path $RepoRoot "bytecode\out-shim"
   if (-not (Test-Path (Join-Path $shimOut "com\pvtk\desktop\HdExport.class"))) {
-    throw "Chua co shim da bien dich. Chay .\\run-bytecode.ps1 mot lan truoc (se tao bytecode\\out-shim)."
+    throw "Chua co shim da bien dich. Chay .\scripts\run-bytecode.ps1 mot lan truoc (se tao bytecode\out-shim)."
   }
   & java "-Dpvtk.hddir=$HdDir" -cp $shimOut com.pvtk.desktop.HdExport $Resources
   if ($LASTEXITCODE -ne 0) { throw "Xuat PNG that bai" }
@@ -44,6 +47,15 @@ if (-not (Test-Path $src) -or -not (Get-ChildItem $src -Filter *.png -ErrorActio
   throw "Chua co anh nguon trong $src. Chay truoc: .\scripts\run-bytecode.ps1 -HdDump (vao nhieu man hinh game)"
 }
 New-Item -ItemType Directory -Force $out | Out-Null
+# Nhap anh HD cu (ban truoc luu o %USERPROFILE%\.pvtk\hd\out) vao resources\hd, khong ghi de anh da co
+$legacy = Join-Path $HdDir "out"
+if ((Test-Path $legacy) -and ((Resolve-Path $legacy).Path -ne (Resolve-Path $out).Path)) {
+  $old = Get-ChildItem $legacy -Filter *.png -ErrorAction SilentlyContinue
+  $moved = 0
+  foreach ($f in $old) { if (-not (Test-Path (Join-Path $out $f.Name))) { Copy-Item $f.FullName $out; $moved++ } }
+  if ($moved -gt 0) { Write-Host "Da nhap $moved anh HD cu tu $legacy vao $out" }
+}
+"hd" | Set-Content -Path (Join-Path $out "hd.marker") -Encoding ASCII   # danh dau de game dung anh HD o day
 
 # --- tim / tai Real-ESRGAN ncnn-vulkan ---
 if ($Tool -eq "") {
@@ -93,4 +105,4 @@ foreach ($f in Get-ChildItem $tmpOut -Filter *.png) {
   if ($good) { Move-Item -Force $f.FullName (Join-Path $out $f.Name); $ok++ } else { $bad++; Write-Warning "Bo qua $($f.Name): kich thuoc khong phai x$Factor" }
 }
 Remove-Item -Recurse -Force $todo, $tmpOut
-Write-Host "Xong: $ok anh vao $out ($bad bo qua). Chay game lai de dung anh HD."
+Write-Host "Xong: $ok anh vao $out ($bad bo qua). Chay game lai de dung anh HD; .\scripts\build-dist.ps1 se dong goi chung."

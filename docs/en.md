@@ -63,7 +63,7 @@ Hidden by default. Open the **Option** menu at the top of the game window:
 - **Icons/images with AI (Real-ESRGAN)**: game images are small bitmaps, so they need AI upscaling. Run it on your machine (needs a Vulkan-capable GPU):
   0. (Optional, no gameplay needed) `.\scripts\upscale-assets.ps1 -FromResources` exports every `.png` under `resources\` to `hd\src` (run `scripts\run-bytecode.ps1` once first). Images inside `.pd` packs can only be exported in step 1.
   1. `.\scripts\run-bytecode.ps1 -HdDump`, then play and visit many screens: every decoded game image is exported to `%USERPROFILE%\.pvtk\hd\src`.
-  2. `.\scripts\upscale-assets.ps1` downloads Real-ESRGAN (model `realesrgan-x4plus-anime`, x4) and upscales new images into `hd\out`. Re-runnable, only new images are processed (`-Force` to redo).
+  2. `.\scripts\upscale-assets.ps1` downloads Real-ESRGAN (model `realesrgan-x4plus-anime`, x4) and upscales new images into `resources\hd\` (next to the other assets; old HD images from `%USERPROFILE%\.pvtk\hd\out` are imported automatically). Re-runnable, only new images are processed (`-Force` to redo).
   3. `.\scripts\run-bytecode.ps1 -Scale 1.5`: the game uses the HD images automatically (disable: `-NoHd`).
   4. `.\scripts\build-dist.ps1`: bundles the HD images into `pvtk.jar` / `PvtkShim.exe` (`-HdDir` for another folder).
 - Why the game looks less sharp than the HD files: the game draws icons at a small logical size (about 40-50px). At `-Scale 1` the window has only that many pixels, so the HD image is shrunk back. To see HD detail you need more pixels: `-Scale 1.5` or `-Scale 2` (larger window). Since Build 33, HD images are downscaled with a high-quality filter (no more jaggies/dark fringes).

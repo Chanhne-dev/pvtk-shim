@@ -16,7 +16,7 @@ param(
   [string]$FontFile = "",      # file .ttf/.otf: dong goi vao jar (fonts/game.ttf) de chay doc lap
   [int]$FontMin = 0,           # co chu toi thieu (px)
   [int]$Render = 0,            # he so ve o do phan giai that (0 = tu dong theo -Scale)
-  [string]$HdDir = "",         # thu muc anh HD da phong to (mac dinh %USERPROFILE%\.pvtk\hd\out); co anh thi dong goi vao jar
+  [string]$HdDir = "",         # (tuy chon) thu muc anh HD khac; mac dinh dung resources\hd
   [string]$Version = "1.0.0",
   [switch]$Console
 )
@@ -58,14 +58,16 @@ if ($FontFile -ne "") {
   if ($ext -ne ".otf") { $ext = ".ttf" }
   Copy-Item $FontFile (Join-Path $fd ("game" + $ext))
 }
-# anh HD (do AI phong to bang scripts\upscale-assets.ps1): dong goi vao jar/exe duoi hd/
-if ($HdDir -eq "") { $HdDir = Join-Path $env:USERPROFILE ".pvtk\hd\out" }
-if ((Test-Path $HdDir) -and (Get-ChildItem $HdDir -Filter *.png -ErrorAction SilentlyContinue)) {
-  $hdStage = Join-Path $stage "hd"
+# anh HD (do AI phong to bang scripts\upscale-assets.ps1): mac dinh nam trong resources\hd nen da duoc chep o tren;
+# neu chi dinh -HdDir khac thi chep them vao hd\ cua jar
+$hdStage = Join-Path $stage "hd"
+if ($HdDir -ne "" -and (Test-Path $HdDir) -and ((Resolve-Path $HdDir).Path -ne (Resolve-Path (Join-Path $res "hd") -ErrorAction SilentlyContinue).Path)) {
   New-Item -ItemType Directory -Force $hdStage | Out-Null
   Copy-Item (Join-Path $HdDir "*.png") $hdStage
+}
+if ((Test-Path $hdStage) -and (Get-ChildItem $hdStage -Filter *.png -ErrorAction SilentlyContinue)) {
   "hd" | Set-Content -Path (Join-Path $hdStage "hd.marker") -Encoding ASCII
-  Write-Host "Dong goi anh HD: $((Get-ChildItem $hdStage -Filter *.png).Count) anh tu $HdDir"
+  Write-Host "Dong goi anh HD: $((Get-ChildItem $hdStage -Filter *.png).Count) anh"
 } else {
   Write-Host "Khong co anh HD (bo qua). Tao bang: .\scripts\run-bytecode.ps1 -HdDump roi .\scripts\upscale-assets.ps1"
 }

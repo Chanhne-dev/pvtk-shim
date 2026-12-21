@@ -63,7 +63,7 @@ EXE 启动错误会写入 `%USERPROFILE%\.pvtk\crash.log`。
 - **用 AI（Real-ESRGAN）处理图标/图片**：游戏图片是小尺寸位图，需要 AI 放大。在你自己的电脑上运行（需支持 Vulkan 的 GPU）：
   0.（可选，无需进游戏）`.\scripts\upscale-assets.ps1 -FromResources` 把 `resources\` 下所有 `.png` 导出到 `hd\src`（需先运行一次 `scripts\run-bytecode.ps1`）。`.pd` 包内的图片只能在第 1 步导出。
   1. `.\scripts\run-bytecode.ps1 -HdDump`，然后进入游戏并浏览多个界面：每张解码出的游戏图片都会导出到 `%USERPROFILE%\.pvtk\hd\src`。
-  2. `.\scripts\upscale-assets.ps1` 自动下载 Real-ESRGAN（模型 `realesrgan-x4plus-anime`，4 倍），把新图片放大到 `hd\out`。可重复运行，只处理新图片（`-Force` 重做）。
+  2. `.\scripts\upscale-assets.ps1` 自动下载 Real-ESRGAN（模型 `realesrgan-x4plus-anime`，4 倍），把新图片放大到 `resources\hd\`（与其他资源同目录；旧的 `%USERPROFILE%\.pvtk\hd\out` 中的 HD 图会自动导入）。可重复运行，只处理新图片（`-Force` 重做）。
   3. `.\scripts\run-bytecode.ps1 -Scale 1.5`：游戏会自动使用 HD 图片（关闭：`-NoHd`）。
   4. `.\scripts\build-dist.ps1`：把 HD 图片打包进 `pvtk.jar` / `PvtkShim.exe`（`-HdDir` 指定其他目录）。
 - 为什么进游戏后不如 HD 文件清晰：游戏以较小的逻辑尺寸（约 40-50px）绘制图标。`-Scale 1` 时窗口只有这么多像素，HD 图会被缩回去。要看到 HD 细节需要更多像素：`-Scale 1.5` 或 `-Scale 2`（窗口更大）。自构建 33 起，HD 图使用高质量滤波缩小（不再有锯齿/黑边）。
