@@ -21,6 +21,7 @@ pvtk-shim/
    ├─ extract-apk.ps1      APK -> data, resources, bytecode
    ├─ run-bytecode.ps1     run
    ├─ upscale-assets.ps1   AI upscale (HD images)
+   ├─ apply-hd.ps1         replace original PNGs with HD
    ├─ build-dist.ps1       JAR + EXE
    └─ cleanup.ps1          cleanup
 ```

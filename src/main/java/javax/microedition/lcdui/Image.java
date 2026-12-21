@@ -34,6 +34,18 @@ public class Image {
         return im;
     }
 
+    /** Anh HD thay the file goc (PNG co chunk danh dau): kich thuoc logic = HD / k, giu ban HD de ve net. */
+    private static Image decodedHd(BufferedImage hdArgb, int k) {
+        int w = hdArgb.getWidth() / k;
+        int h = hdArgb.getHeight() / k;
+        if (w < 1 || h < 1 || w * k != hdArgb.getWidth() || h * k != hdArgb.getHeight()) {
+            return new Image(hdArgb, false);
+        }
+        Image im = new Image(toArgb(shrink(hdArgb, w, h)), false);
+        im.hd = hdArgb;
+        return im;
+    }
+
     /** Anh HD hoac null. */
     BufferedImage hd() {
         return hd;
@@ -54,9 +66,14 @@ public class Image {
         if (hdCache != null && hdCacheRs == rs) {
             return hdCache;
         }
-        int tw = bi.getWidth() * rs;
-        int th = bi.getHeight() * rs;
-        BufferedImage cur = toPre(hd);
+        hdCache = shrink(hd, bi.getWidth() * rs, bi.getHeight() * rs);
+        hdCacheRs = rs;
+        return hdCache;
+    }
+
+    /** Thu nho chat luong cao ve (tw x th) (nhieu buoc, alpha nhan san); khong phong to. */
+    private static BufferedImage shrink(BufferedImage src, int tw, int th) {
+        BufferedImage cur = toPre(src);
         while (cur.getWidth() > tw || cur.getHeight() > th) {
             int nw = Math.max(tw, (cur.getWidth() + 1) / 2);
             int nh = Math.max(th, (cur.getHeight() + 1) / 2);
@@ -73,8 +90,6 @@ public class Image {
             g.dispose();
             cur = n;
         }
-        hdCache = cur;
-        hdCacheRs = rs;
         return cur;
     }
 
@@ -145,14 +160,22 @@ public class Image {
     }
 
     public static Image createImage(InputStream stream) throws IOException {
-        BufferedImage b = ImageIO.read(stream);
-        if (b == null) {
+        java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+        byte[] buf = new byte[8192];
+        int n;
+        while ((n = stream.read(buf)) > 0) {
+            bo.write(buf, 0, n);
+        }
+        byte[] all = bo.toByteArray();
+        try {
+            return createImage(all, 0, all.length);
+        } catch (IllegalArgumentException e) {
             throw new IOException("khong doc duoc anh");
         }
-        return decoded(toArgb(b));
     }
 
     public static Image createImage(byte[] imageData, int imageOffset, int imageLength) {
+        int hdK = com.pvtk.desktop.HdMark.scale(imageData, imageOffset, imageLength);
         BufferedImage b = null;
         String err = null;
         try {
@@ -190,6 +213,9 @@ public class Image {
                     + " dau: " + hx);
             com.pvtk.desktop.Debug.dumpBad(imageData, imageOffset, imageLength);
             throw new IllegalArgumentException("du lieu anh khong hop le");
+        }
+        if (hdK > 1) {
+            return decodedHd(toArgb(b), hdK);
         }
         return decoded(toArgb(b));
     }

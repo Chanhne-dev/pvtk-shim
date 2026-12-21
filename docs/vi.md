@@ -66,6 +66,7 @@ Mặc định ẩn. Mở menu **Option** ở đầu cửa sổ game:
   2. `.\scripts\upscale-assets.ps1` tự tải Real-ESRGAN (model `realesrgan-x4plus-anime`, x4) và phóng to ảnh mới vào `resources\hd\` (cùng thư mục tài nguyên; ảnh HD cũ ở `%USERPROFILE%\.pvtk\hd\out` được tự nhập vào). Chạy lại được, chỉ xử lý ảnh mới (`-Force` để làm lại).
   3. `.\scripts\run-bytecode.ps1 -Scale 1.5`: game tự dùng ảnh HD nếu có (tắt: `-NoHd`).
   4. `.\scripts\build-dist.ps1`: đóng gói ảnh HD vào `pvtk.jar` / `PvtkShim.exe` (`-HdDir` để chỉ thư mục khác).
+- **Thay hẳn PNG gốc bằng bản HD** (không giữ song song): `.\scripts\apply-hd.ps1` xem trước, `.\scripts\apply-hd.ps1 -Run` thực hiện (sao lưu ảnh gốc vào `data\resources-backup`). Game vẫn thấy kích thước logic cũ, shim tự chia và vẽ nét. Chỉ áp dụng cho file `.png` rời; ảnh trong gói `.pd` vẫn dùng `resources\hd\`.
 - Vì sao vào game nhìn không nét bằng file ảnh HD: game vẽ icon ở kích thước logic nhỏ (khoảng 40-50px). Ở `-Scale 1` cửa sổ chỉ có đúng chừng đó điểm ảnh nên ảnh HD bị thu nhỏ lại. Muốn thấy độ nét HD cần nhiều điểm ảnh hơn: `-Scale 1.5` hoặc `-Scale 2` (cửa sổ to hơn). Từ Bản 33 ảnh HD được thu nhỏ bằng lọc chất lượng cao (không còn răng cưa/viền đen).
 - Chỉ ảnh game đã được xuất mới có bản HD; ảnh chưa gặp khi chơi sẽ không có. Chữ vẽ bằng font vẫn là vector, không cần AI.
 

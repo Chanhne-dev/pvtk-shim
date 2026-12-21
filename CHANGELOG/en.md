@@ -2,9 +2,10 @@
 
 [Tiếng Việt](vi.md) | [中文](zh.md) | [README](../README.en.md)
 
-Versions use internal build numbers (11 to 36).
+Versions use internal build numbers (11 to 37).
 
 ## Latest
+- Build 37: `scripts\apply-hd.ps1` replaces the original PNGs in `resources\` with the HD versions (preview, `-Run` to apply, automatic backup). The shim recognizes HD PNGs through a marker chunk and keeps the old logical size (new `HdApply`, `HdMark`).
 - Build 36: upscaled HD images are stored in `resources\hd\` (previously `%USERPROFILE%\.pvtk\hd\out`); old images are imported automatically, `extract-apk.ps1` keeps `hd\`, `build-dist.ps1` bundles it with the other assets.
 - Build 35: folder reorganization: `CHANGELOG/` holds the changelogs, `scripts/` holds the `.ps1` files (run from the repo root: `.\scripts\run-bytecode.ps1`).
 - Build 34: the window is clamped to fit the screen (no overflow with `-Scale 1.5`); `-Scale auto` picks the largest size that fits.

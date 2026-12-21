@@ -66,6 +66,7 @@ EXE 启动错误会写入 `%USERPROFILE%\.pvtk\crash.log`。
   2. `.\scripts\upscale-assets.ps1` 自动下载 Real-ESRGAN（模型 `realesrgan-x4plus-anime`，4 倍），把新图片放大到 `resources\hd\`（与其他资源同目录；旧的 `%USERPROFILE%\.pvtk\hd\out` 中的 HD 图会自动导入）。可重复运行，只处理新图片（`-Force` 重做）。
   3. `.\scripts\run-bytecode.ps1 -Scale 1.5`：游戏会自动使用 HD 图片（关闭：`-NoHd`）。
   4. `.\scripts\build-dist.ps1`：把 HD 图片打包进 `pvtk.jar` / `PvtkShim.exe`（`-HdDir` 指定其他目录）。
+- **用 HD 版本直接替换原始 PNG**（不再并存）：`.\scripts\apply-hd.ps1` 预览，`.\scripts\apply-hd.ps1 -Run` 执行（原图备份到 `data\resources-backup`）。游戏仍看到原来的逻辑尺寸，shim 自动换算并清晰绘制。仅替换独立的 `.png` 文件；`.pd` 包内的图片仍使用 `resources\hd\`。
 - 为什么进游戏后不如 HD 文件清晰：游戏以较小的逻辑尺寸（约 40-50px）绘制图标。`-Scale 1` 时窗口只有这么多像素，HD 图会被缩回去。要看到 HD 细节需要更多像素：`-Scale 1.5` 或 `-Scale 2`（窗口更大）。自构建 33 起，HD 图使用高质量滤波缩小（不再有锯齿/黑边）。
 - 只有导出过的图片才有 HD 版本；游戏中没出现过的图片没有。用字体绘制的文字保持矢量，不需要 AI。
 

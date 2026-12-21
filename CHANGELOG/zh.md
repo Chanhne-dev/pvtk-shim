@@ -2,9 +2,10 @@
 
 [Tiếng Việt](vi.md) | [English](en.md) | [README](../README.zh.md)
 
-版本号使用内部构建编号（11 至 36）。
+版本号使用内部构建编号（11 至 37）。
 
 ## 最新
+- 构建 37：`scripts\apply-hd.ps1` 用 HD 版本直接替换 `resources\` 中的原始 PNG（预览，`-Run` 执行，自动备份）。shim 通过标记 chunk 识别 HD PNG 并保持原逻辑尺寸（新增 `HdApply`、`HdMark`）。
 - 构建 36：放大后的 HD 图片保存在 `resources\hd\`（此前为 `%USERPROFILE%\.pvtk\hd\out`）；旧图片自动导入，`extract-apk.ps1` 保留 `hd\`，`build-dist.ps1` 与其他资源一起打包。
 - 构建 35：目录整理：`CHANGELOG/` 存放更新日志，`scripts/` 存放 `.ps1` 脚本（在仓库根目录运行：`.\scripts\run-bytecode.ps1`）。
 - 构建 34：窗口自动限制在屏幕范围内（`-Scale 1.5` 不再溢出）；`-Scale auto` 选择屏幕能容纳的最大缩放。

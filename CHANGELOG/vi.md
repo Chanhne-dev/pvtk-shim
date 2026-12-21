@@ -2,9 +2,10 @@
 
 [English](en.md) | [中文](zh.md) | [README](../README.vi.md)
 
-Phiên bản đánh số theo "Bản" nội bộ (11 → 36).
+Phiên bản đánh số theo "Bản" nội bộ (11 → 37).
 
 ## Mới nhất
+- Bản 37: `scripts\apply-hd.ps1` thay hẳn PNG gốc trong `resources\` bằng bản HD (xem trước, `-Run` để thực hiện, tự sao lưu). Shim nhận PNG HD qua chunk đánh dấu và giữ kích thước logic cũ (thêm `HdApply`, `HdMark`).
 - Bản 36: ảnh HD đã phóng to lưu trong `resources\hd\` (trước là `%USERPROFILE%\.pvtk\hd\out`); ảnh cũ được tự nhập vào, `extract-apk.ps1` giữ lại `hd\`, `build-dist.ps1` đóng gói cùng tài nguyên.
 - Bản 35: sắp xếp lại thư mục: `CHANGELOG/` chứa nhật ký cập nhật, `scripts/` chứa các file `.ps1` (chạy từ thư mục gốc: `.\scripts\run-bytecode.ps1`).
 - Bản 34: cửa sổ tự co vừa màn hình (hết tràn khi `-Scale 1.5`); `-Scale auto` chọn cỡ lớn nhất vừa màn hình.

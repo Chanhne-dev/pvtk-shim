@@ -66,6 +66,7 @@ Hidden by default. Open the **Option** menu at the top of the game window:
   2. `.\scripts\upscale-assets.ps1` downloads Real-ESRGAN (model `realesrgan-x4plus-anime`, x4) and upscales new images into `resources\hd\` (next to the other assets; old HD images from `%USERPROFILE%\.pvtk\hd\out` are imported automatically). Re-runnable, only new images are processed (`-Force` to redo).
   3. `.\scripts\run-bytecode.ps1 -Scale 1.5`: the game uses the HD images automatically (disable: `-NoHd`).
   4. `.\scripts\build-dist.ps1`: bundles the HD images into `pvtk.jar` / `PvtkShim.exe` (`-HdDir` for another folder).
+- **Replace the original PNGs with the HD versions** (no parallel copies): `.\scripts\apply-hd.ps1` previews, `.\scripts\apply-hd.ps1 -Run` applies (originals are backed up to `data\resources-backup`). The game still sees the old logical size; the shim divides and draws it sharply. Only loose `.png` files are replaced; images inside `.pd` packs keep using `resources\hd\`.
 - Why the game looks less sharp than the HD files: the game draws icons at a small logical size (about 40-50px). At `-Scale 1` the window has only that many pixels, so the HD image is shrunk back. To see HD detail you need more pixels: `-Scale 1.5` or `-Scale 2` (larger window). Since Build 33, HD images are downscaled with a high-quality filter (no more jaggies/dark fringes).
 - Only images that were exported have an HD version; images not seen while playing will not. Text drawn with fonts stays vector and needs no AI.
 
