@@ -16,3 +16,6 @@ target/
 *.apk
 *.dex
 *.rar
+# Release binaries
+release/*.zip
+release/**/*.zip
