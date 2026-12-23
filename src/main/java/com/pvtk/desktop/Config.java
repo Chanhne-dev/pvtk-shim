@@ -31,6 +31,12 @@ public final class Config {
      * (SCALE 1 -> 1, 1.5 -> 2, 2 -> 2). Dat -Dpvtk.render=N (1..4) de chinh tay.
      */
     public static final int RENDER = render();
+    /**
+     * He so do phan giai cho cac bo dem ngoai man hinh lon (Image.createImage(w,h) >= ~320x312, vd bo dem 320x480 cua game
+     * truoc khi phong to len man hinh). > 1: chu va hinh ve net o do phan giai cao roi moi thu nho, thay vi ve 320x480
+     * roi phong to (vo net). Mac dinh theo WIDTH*SCALE/320; dat -Dpvtk.offrender=1 de tat.
+     */
+    public static final int OFFSCREEN_RS = offscreen();
     /** Anh khong co ban HD: noi suy muot khi RENDER > 1 (tat: -Dpvtk.imgsmooth=false). */
     public static final boolean IMG_SMOOTH = !"false".equalsIgnoreCase(System.getProperty("pvtk.imgsmooth"));
     /** Thu muc anh HD (do AI phong to): src = anh nguon da xuat, out = anh da phong to. */
@@ -67,6 +73,14 @@ public final class Config {
         } catch (Throwable t) {
             return auto ? 1 : want;
         }
+    }
+
+    private static int offscreen() {
+        Integer v = Integer.getInteger("pvtk.offrender");
+        if (v != null) {
+            return Math.max(1, Math.min(4, v.intValue()));
+        }
+        return Math.max(1, Math.min(3, (int) Math.ceil(WIDTH * SCALE / 320.0 - 0.01)));
     }
 
     private static int render() {

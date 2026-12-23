@@ -131,13 +131,44 @@ final class DesktopScreen {
                 });
     }
 
-    /** Menu Option -> IP server (chon) / Edit IP (them, xoa). Mac dinh an, chi hien khi mo menu. */
+    private static final java.awt.Font MENU_FONT = new java.awt.Font("Dialog", java.awt.Font.PLAIN, 11);
+
+    private static <T extends javax.swing.JComponent> T small(T c) {
+        c.setFont(MENU_FONT);
+        return c;
+    }
+
+    /** Lam moi giao dien sau khi doi font/co chu: tinh lai Font cua game va ve lai ngay. */
+    private void refreshAfterFontChange(javax.swing.JLabel sizeLabel) {
+        if (sizeLabel != null) {
+            sizeLabel.setText(Math.round(com.pvtk.desktop.FontSettings.multiplier() * 100) + "%");
+        }
+        Canvas c = canvas;
+        if (c != null) {
+            c.markDirty();
+            requestPaint(c);
+        }
+        panel.repaint();
+        panel.requestFocusInWindow();
+    }
+
+    /** Thanh menu nho gon: Option (IP server, Edit IP, chu), cac nut A- / A+ doi co chu nhanh. */
     private javax.swing.JMenuBar buildMenuBar() {
-        final javax.swing.JMenu option = new javax.swing.JMenu("Option");
-        final javax.swing.JMenu ipMenu = new javax.swing.JMenu("IP server");
-        javax.swing.JMenuItem edit = new javax.swing.JMenuItem("Edit IP...");
+        final javax.swing.JMenu option = small(new javax.swing.JMenu("Option"));
+        option.setMargin(new java.awt.Insets(0, 3, 0, 3));
+        final javax.swing.JMenu ipMenu = small(new javax.swing.JMenu("IP server"));
+        javax.swing.JMenuItem edit = small(new javax.swing.JMenuItem("Edit IP..."));
+        javax.swing.JMenuItem smaller = small(new javax.swing.JMenuItem("Giảm cỡ chữ (A-)"));
+        javax.swing.JMenuItem bigger = small(new javax.swing.JMenuItem("Tăng cỡ chữ (A+)"));
+        javax.swing.JMenuItem reset = small(new javax.swing.JMenuItem("Cỡ chữ mặc định"));
+        javax.swing.JMenuItem fontItem = small(new javax.swing.JMenuItem("Font chữ..."));
         option.add(ipMenu);
         option.add(edit);
+        option.addSeparator();
+        option.add(smaller);
+        option.add(bigger);
+        option.add(reset);
+        option.add(fontItem);
         ipMenu.addMenuListener(new javax.swing.event.MenuListener() {
             public void menuSelected(javax.swing.event.MenuEvent e) {
                 fillIpMenu(ipMenu);
@@ -156,9 +187,136 @@ final class DesktopScreen {
                 panel.requestFocusInWindow();
             }
         });
+        final javax.swing.JLabel pct = small(new javax.swing.JLabel(
+                Math.round(com.pvtk.desktop.FontSettings.multiplier() * 100) + "%"));
+        pct.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 2, 0, 2));
+        java.awt.event.ActionListener dec = new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                com.pvtk.desktop.FontSettings.step(-1);
+                refreshAfterFontChange(pct);
+            }
+        };
+        java.awt.event.ActionListener inc = new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                com.pvtk.desktop.FontSettings.step(1);
+                refreshAfterFontChange(pct);
+            }
+        };
+        smaller.addActionListener(dec);
+        bigger.addActionListener(inc);
+        reset.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                com.pvtk.desktop.FontSettings.resetSize();
+                refreshAfterFontChange(pct);
+            }
+        });
+        fontItem.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                showFontDialog();
+                refreshAfterFontChange(pct);
+            }
+        });
+        javax.swing.JButton minus = quickButton("A-", "Giảm cỡ chữ", dec);
+        javax.swing.JButton plus = quickButton("A+", "Tăng cỡ chữ", inc);
         javax.swing.JMenuBar bar = new javax.swing.JMenuBar();
+        bar.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 0));
         bar.add(option);
+        bar.add(javax.swing.Box.createHorizontalStrut(6));
+        bar.add(minus);
+        bar.add(pct);
+        bar.add(plus);
         return bar;
+    }
+
+    private javax.swing.JButton quickButton(String text, String tip, java.awt.event.ActionListener l) {
+        javax.swing.JButton b = new javax.swing.JButton(text);
+        b.setFont(MENU_FONT.deriveFont(java.awt.Font.BOLD));
+        b.setMargin(new java.awt.Insets(0, 4, 0, 4));
+        b.setFocusable(false);
+        b.setBorderPainted(false);
+        b.setContentAreaFilled(false);
+        b.setToolTipText(tip);
+        b.addActionListener(l);
+        return b;
+    }
+
+    /** Hop thoai chon font: font he thong hoac file .ttf/.otf; ap dung ngay, co xem truoc. */
+    private void showFontDialog() {
+        final javax.swing.JDialog d = new javax.swing.JDialog(frame, "Font chữ", true);
+        String[] fams = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames();
+        final javax.swing.JComboBox<String> combo = new javax.swing.JComboBox<String>(fams);
+        final javax.swing.JLabel current = new javax.swing.JLabel();
+        final javax.swing.JLabel preview = new javax.swing.JLabel("Quảng Trường Thần Kiếm - Đăng nhập 0123");
+        preview.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        final Runnable refresh = new Runnable() {
+            public void run() {
+                String f = com.pvtk.desktop.FontSettings.chosenFile();
+                String fam = com.pvtk.desktop.FontSettings.family();
+                current.setText(f.length() > 0 ? "File: " + new java.io.File(f).getName() : "Font: " + fam);
+                java.awt.Font pf = new java.awt.Font(fam, java.awt.Font.PLAIN, 18);
+                if (f.length() > 0) {
+                    try {
+                        pf = java.awt.Font.createFont(java.awt.Font.TRUETYPE_FONT, new java.io.File(f)).deriveFont(18f);
+                    } catch (Exception ex) {
+                        // giu font mac dinh cho xem truoc
+                    }
+                }
+                preview.setFont(pf);
+            }
+        };
+        String cur = com.pvtk.desktop.FontSettings.family();
+        combo.setSelectedItem(cur);
+        combo.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                Object it = combo.getSelectedItem();
+                if (it != null) {
+                    com.pvtk.desktop.FontSettings.setFamily(it.toString());
+                    refresh.run();
+                }
+            }
+        });
+        javax.swing.JButton file = new javax.swing.JButton("Chọn file .ttf/.otf...");
+        file.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                javax.swing.JFileChooser fc = new javax.swing.JFileChooser(new java.io.File(System.getProperty("user.dir")));
+                fc.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("Font (*.ttf, *.otf)", "ttf", "otf"));
+                if (fc.showOpenDialog(d) == javax.swing.JFileChooser.APPROVE_OPTION) {
+                    com.pvtk.desktop.FontSettings.setFile(fc.getSelectedFile().getAbsolutePath());
+                    refresh.run();
+                }
+            }
+        });
+        javax.swing.JButton def = new javax.swing.JButton("Mặc định");
+        def.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                com.pvtk.desktop.FontSettings.reset();
+                combo.setSelectedItem(com.pvtk.desktop.FontSettings.family());
+                refresh.run();
+            }
+        });
+        javax.swing.JButton close = new javax.swing.JButton("Đóng");
+        close.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                d.dispose();
+            }
+        });
+        javax.swing.JPanel top = new javax.swing.JPanel(new java.awt.GridLayout(0, 1, 0, 4));
+        top.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 8, 0, 8));
+        top.add(new javax.swing.JLabel("Font hệ thống:"));
+        top.add(combo);
+        top.add(current);
+        javax.swing.JPanel btn = new javax.swing.JPanel();
+        btn.add(file);
+        btn.add(def);
+        btn.add(close);
+        d.getContentPane().add(top, java.awt.BorderLayout.NORTH);
+        d.getContentPane().add(preview, java.awt.BorderLayout.CENTER);
+        d.getContentPane().add(btn, java.awt.BorderLayout.SOUTH);
+        refresh.run();
+        d.pack();
+        d.setSize(Math.max(d.getWidth(), 440), d.getHeight());
+        d.setLocationRelativeTo(frame);
+        d.setVisible(true);
     }
 
     private void fillIpMenu(javax.swing.JMenu ipMenu) {
@@ -173,7 +331,7 @@ final class DesktopScreen {
 
     private void addIpItem(javax.swing.JMenu menu, javax.swing.ButtonGroup group, String label, final String value,
             boolean selected) {
-        javax.swing.JRadioButtonMenuItem item = new javax.swing.JRadioButtonMenuItem(label, selected);
+        javax.swing.JRadioButtonMenuItem item = small(new javax.swing.JRadioButtonMenuItem(label, selected));
         group.add(item);
         item.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent e) {

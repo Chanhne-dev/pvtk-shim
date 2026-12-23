@@ -32,13 +32,24 @@ public final class Font {
     }
 
     /** Font tu file (-Dpvtk.fontfile hoac /fonts/game.ttf|otf trong classpath), null neu khong co. */
-    private static final java.awt.Font CUSTOM = loadCustom();
+    private static java.awt.Font customFont;
+    private static int customGen = -1;
 
-    private static java.awt.Font loadCustom() {
+    /** Font tu file hien hanh (doi duoc luc chay qua FontSettings), nap lai khi cai dat doi. */
+    private static synchronized java.awt.Font custom() {
+        int g = com.pvtk.desktop.FontSettings.generation();
+        if (customGen != g) {
+            customFont = loadCustom(com.pvtk.desktop.FontSettings.file());
+            customGen = g;
+        }
+        return customFont;
+    }
+
+    private static java.awt.Font loadCustom(String path) {
         java.io.InputStream in = null;
         try {
-            if (Config.FONT_FILE.length() > 0) {
-                in = new java.io.FileInputStream(Config.FONT_FILE);
+            if (path.length() > 0) {
+                in = new java.io.FileInputStream(path);
             } else {
                 for (String n : new String[] {"/fonts/game.ttf", "/fonts/game.otf"}) {
                     in = Font.class.getResourceAsStream(n);
@@ -75,22 +86,34 @@ public final class Font {
     private final int face;
     private final int style;
     private final int size;
-    private final java.awt.Font awt;
-    private final int height;
-    private final int baseline;
+    private java.awt.Font awt;
+    private int height;
+    private int baseline;
     /** Font he thong cung co/kieu, dung cho ky tu ma font tuy chinh khong co (null neu khong dung font tuy chinh). */
-    private final java.awt.Font fallback;
+    private java.awt.Font fallback;
+    /** Doi cai dat font -> Font cu (game giu tham chieu) tu tinh lai. */
+    private int builtGen = -1;
 
     private Font(int face, int style, int size) {
         this.face = face;
         this.style = style;
         this.size = size;
-        String family = face == FACE_MONOSPACE ? java.awt.Font.MONOSPACED : Config.FONT;
+        sync();
+    }
+
+    private synchronized void sync() {
+        if (builtGen == com.pvtk.desktop.FontSettings.generation()) {
+            return;
+        }
+        builtGen = com.pvtk.desktop.FontSettings.generation();
+        java.awt.Font cu = custom();
+        String family = face == FACE_MONOSPACE ? java.awt.Font.MONOSPACED : com.pvtk.desktop.FontSettings.family();
         int px = Math.max(Config.FONT_MIN,
-                (int) Math.round((size == SIZE_SMALL ? 12 : size == SIZE_LARGE ? 18 : 14) * Config.FONT_SCALE));
+                (int) Math.round((size == SIZE_SMALL ? 12 : size == SIZE_LARGE ? 18 : 14)
+                        * com.pvtk.desktop.FontSettings.scale()));
         int awtStyle = ((style & STYLE_BOLD) != 0 ? java.awt.Font.BOLD : 0)
                 | ((style & STYLE_ITALIC) != 0 ? java.awt.Font.ITALIC : 0);
-        java.awt.Font f = CUSTOM != null ? CUSTOM.deriveFont(awtStyle, (float) px)
+        java.awt.Font f = cu != null ? cu.deriveFont(awtStyle, (float) px)
                 : new java.awt.Font(family, awtStyle, px);
         if ((style & STYLE_UNDERLINED) != 0) {
             Map<TextAttribute, Object> attrs = new HashMap<TextAttribute, Object>();
@@ -98,7 +121,7 @@ public final class Font {
             f = f.deriveFont(attrs);
         }
         this.awt = f;
-        this.fallback = CUSTOM != null ? new java.awt.Font("Dialog", awtStyle, px) : null;
+        this.fallback = cu != null ? new java.awt.Font("Dialog", awtStyle, px) : null;
         synchronized (SCRATCH) {
             FontMetrics fm = SCRATCH.getFontMetrics(f);
             this.height = fm.getHeight();
@@ -153,10 +176,12 @@ public final class Font {
     }
 
     public int getHeight() {
+        sync();
         return height;
     }
 
     public int getBaselinePosition() {
+        sync();
         return baseline;
     }
 
@@ -178,6 +203,7 @@ public final class Font {
     }
 
     public int charWidth(char ch) {
+        sync();
         synchronized (SCRATCH) {
             return SCRATCH.getFontMetrics(fontFor(ch)).charWidth(ch);
         }
@@ -188,6 +214,7 @@ public final class Font {
     }
 
     public int stringWidth(String str) {
+        sync();
         synchronized (SCRATCH) {
             if (!needsFallback(str)) {
                 return SCRATCH.getFontMetrics(awt).stringWidth(str);
@@ -209,6 +236,7 @@ public final class Font {
 
     /** Ve chuoi tai (x, baseline); ky tu thieu trong font tuy chinh duoc ve bang font he thong. */
     void draw(Graphics2D g2, String str, int x, int base) {
+        sync();
         if (!needsFallback(str)) {
             g2.drawString(str, x, base);
             return;
@@ -236,6 +264,7 @@ public final class Font {
 
     /** Chi dung noi bo / desktop. */
     public java.awt.Font awtFont() {
+        sync();
         return awt;
     }
 }

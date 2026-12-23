@@ -46,6 +46,20 @@ public class Image {
         return im;
     }
 
+    /** Bo dem do phan giai cao (anh bat bien lon), ve truc tiep len do; null neu khong dung. */
+    private BufferedImage back;
+    private int backRs = 1;
+
+    /** Co ban do phan giai cao de ve (anh HD hoac bo dem song). */
+    boolean hiRes() {
+        return hd != null || back != null;
+    }
+
+    /** Nguon de ve: bo dem song, hoac anh HD da chuan bi cho he so rs, hoac null (dung anh thuong). */
+    BufferedImage drawSource(int rs) {
+        return back != null ? back : hdFor(rs);
+    }
+
     /** Anh HD hoac null. */
     BufferedImage hd() {
         return hd;
@@ -136,7 +150,18 @@ public class Image {
         g.setColor(Color.WHITE);
         g.fillRect(0, 0, width, height);
         g.dispose();
-        return new Image(b, true);
+        Image im = new Image(b, true);
+        int s = com.pvtk.desktop.Config.OFFSCREEN_RS;
+        if (s > 1 && (long) width * height >= 100000L) {
+            BufferedImage bk = new BufferedImage(width * s, height * s, BufferedImage.TYPE_INT_ARGB);
+            Graphics2D bg = bk.createGraphics();
+            bg.setColor(Color.WHITE);
+            bg.fillRect(0, 0, bk.getWidth(), bk.getHeight());
+            bg.dispose();
+            im.back = bk;
+            im.backRs = s;
+        }
+        return im;
     }
 
     public static Image createImage(String name) throws IOException {
@@ -252,6 +277,9 @@ public class Image {
         if (!mutable) {
             throw new IllegalStateException("anh bat bien");
         }
+        if (back != null) {
+            return new Graphics(back.createGraphics(), bi.getWidth(), bi.getHeight(), backRs, back);
+        }
         return new Graphics(bi.createGraphics(), bi.getWidth(), bi.getHeight());
     }
 
@@ -268,11 +296,14 @@ public class Image {
     }
 
     public void getRGB(int[] rgbData, int offset, int scanlength, int x, int y, int width, int height) {
-        bi.getRGB(x, y, width, height, rgbData, offset, scanlength);
+        getBufferedImage().getRGB(x, y, width, height, rgbData, offset, scanlength);
     }
 
     /** Anh nen cua desktop (de ve len Graphics2D, luu file...). */
     public BufferedImage getBufferedImage() {
+        if (back != null) {
+            return toArgb(shrink(back, bi.getWidth(), bi.getHeight()));
+        }
         return bi;
     }
 

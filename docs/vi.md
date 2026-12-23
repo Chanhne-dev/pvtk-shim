@@ -55,6 +55,8 @@ Chuột = chạm màn hình. F12 = in stack các luồng (chẩn đoán).
 Mặc định ẩn. Mở menu **Option** ở đầu cửa sổ game:
 - **Option → IP server**: hiện danh sách để chọn: *Server chính (123.30.142.219)* (cố định) hoặc một IP tùy chỉnh đã lưu.
 - **Option → Edit IP...**: **Thêm...** (nhập `IP` hoặc `IP:cổng`) hoặc **Xoá** một IP tùy chỉnh. Server chính không xóa được.
+- **Option → Giảm/Tăng/Mặc định cỡ chữ** và nút **A-/A+** (hiện % ở giữa) trên thanh menu: đổi cỡ chữ khi đang chạy, mỗi bước 5% (50%–250%).
+- **Option → Font chữ...**: chọn font hệ thống hoặc **Chọn file .ttf/.otf...**, có xem trước. Lưu ở `~/.pvtk/font.properties`. Một số màn hình game cache bố cục nên có thể cần mở lại màn hình để áp dụng đầy đủ.
 - Server chính giữ nguyên địa chỉ game tự gọi. IP tùy chỉnh: mọi kết nối socket chuyển sang IP đó; cổng chỉ đổi khi IP có kèm cổng và game đang nối vào cổng 30000.
 - Áp dụng cho kết nối MỚI: đổi xong hãy về màn đăng nhập hoặc mở lại game. Lưu ở `~/.pvtk/server.properties`; đặt trước bằng `-Dpvtk.server=IP[:cổng]`.
 
@@ -78,6 +80,7 @@ Mặc định ẩn. Mở menu **Option** ở đầu cửa sổ game:
 - Ký tự mà font không có (ví dụ ◄ ► ở ô "Máy chủ") tự động được vẽ bằng font hệ thống thay vì hiện ô vuông.
 - Chữ nhỏ khó đọc (nhất là font hẹp): `-FontMin 15` đặt cỡ chữ tối thiểu, hoặc tăng `-FontScale 1.15`.
 - Font phải có glyph tiếng Việt (ă â ê ô ơ ư đ và dấu), nếu thiếu sẽ hiện ô vuông (có cảnh báo trong log). Font rộng/hẹp khác nhau làm lệch bố cục; chỉnh thêm bằng `-FontScale`.
+- Hình vỡ nét do game vẽ cảnh vào bộ đệm 320x480 rồi phóng to: bộ đệm này được vẽ ở độ phân giải cao theo `pvtk.offrender` (mặc định theo cỡ cửa sổ; `-Dpvtk.offrender=1` để tắt, dùng khi quá chậm).
 
 ## 6. Dữ liệu lưu
 `~/.pvtk/rms` (RecordStore), `~/.pvtk/fs` (FileConnection), `~/.pvtk/screenshots`, `~/.pvtk/badimg`, `~/.pvtk/crash.log`.

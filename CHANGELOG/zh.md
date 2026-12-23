@@ -2,9 +2,13 @@
 
 [Tiếng Việt](vi.md) | [English](en.md) | [README](../README.zh.md)
 
-版本号使用内部构建编号（11 至 37）。
+版本号使用内部构建编号（11 至 41）。
 
 ## 最新
+- 构建 41：`scripts\build-release.ps1` 生成带标签的发布包（默认 `PVTK_1`）：jar、exe（zip）、Setup.exe、SHA256。
+- 构建 40：**Option** 新增两项（默认开启）："Hãy đợi..." 等待超过 10 秒时提示 "Tính năng chưa khả dụng" 并退出等待；拦截 "Vận hành lỗi" 表单，提示 "Tính năng chưa khả dụng" 并保留上一个界面。保存于 `~/.pvtk/guard.properties`。
+- 构建 39：Option 菜单更紧凑（11px 字体）；菜单栏新增 **A-/A+** 按钮及缩小/放大/默认字号项；**Option → 字体...** 可运行时选择系统字体或 .ttf/.otf 文件（保存于 `~/.pvtk/font.properties`）。
+- 构建 38：修复画面模糊/马赛克：游戏的大场景缓冲区以高分辨率绘制（`pvtk.offrender`）再缩放到屏幕，放大使用平滑插值而非最近邻。README 列出全部命令。
 - 构建 37：`scripts\apply-hd.ps1` 用 HD 版本直接替换 `resources\` 中的原始 PNG（预览，`-Run` 执行，自动备份）。shim 通过标记 chunk 识别 HD PNG 并保持原逻辑尺寸（新增 `HdApply`、`HdMark`）。
 - 构建 36：放大后的 HD 图片保存在 `resources\hd\`（此前为 `%USERPROFILE%\.pvtk\hd\out`）；旧图片自动导入，`extract-apk.ps1` 保留 `hd\`，`build-dist.ps1` 与其他资源一起打包。
 - 构建 35：目录整理：`CHANGELOG/` 存放更新日志，`scripts/` 存放 `.ps1` 脚本（在仓库根目录运行：`.\scripts\run-bytecode.ps1`）。

@@ -55,6 +55,8 @@ Mouse = touch screen. F12 = dump all thread stacks (diagnostics).
 Hidden by default. Open the **Option** menu at the top of the game window:
 - **Option → IP server**: shows the list to choose from: *Main server (123.30.142.219)* (fixed) or a saved custom IP.
 - **Option → Edit IP...**: **Add...** (type `IP` or `IP:port`) or **Delete** a custom IP. The main server cannot be deleted.
+- **Option → Smaller/Larger/Default font** and the **A-/A+** buttons (percentage in the middle) on the menu bar change font size at runtime, 5% per step (50%–250%).
+- **Option → Font...**: pick a system font or **Choose .ttf/.otf file...**, with preview. Saved in `~/.pvtk/font.properties`. Some game screens cache their layout, so reopen the screen to fully apply.
 - Main server keeps the address the game itself uses. A custom IP redirects every socket connection to it; the port is replaced only if the entry has one and the game is connecting to port 30000.
 - Applies to NEW connections: after changing, go back to the login screen or restart the game. Saved in `~/.pvtk/server.properties`; presettable with `-Dpvtk.server=IP[:port]`.
 
@@ -78,6 +80,7 @@ Applies to ALL text drawn by the game with fonts (text baked into images is unch
 - Characters missing from the font (e.g. ◄ ► in the "Máy chủ" box) are drawn with a system font instead of showing boxes.
 - Small text is hard to read (especially with condensed fonts): `-FontMin 15` sets a minimum size, or raise `-FontScale 1.15`.
 - The font must contain Vietnamese glyphs (ă â ê ô ơ ư đ and tone marks), otherwise boxes appear (a warning is logged). Wider/narrower fonts shift the layout; fine-tune with `-FontScale`.
+- Blocky graphics came from the game drawing the scene into a 320x480 buffer and then zooming it: this buffer is now drawn at high resolution according to `pvtk.offrender` (default follows window size; `-Dpvtk.offrender=1` disables it if it is too slow).
 
 ## 6. Saved data
 `~/.pvtk/rms` (RecordStore), `~/.pvtk/fs` (FileConnection), `~/.pvtk/screenshots`, `~/.pvtk/badimg`, `~/.pvtk/crash.log`.

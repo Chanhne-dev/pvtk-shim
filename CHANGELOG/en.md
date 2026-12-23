@@ -2,9 +2,13 @@
 
 [Tiếng Việt](vi.md) | [中文](zh.md) | [README](../README.en.md)
 
-Versions use internal build numbers (11 to 37).
+Versions use internal build numbers (11 to 41).
 
 ## Latest
+- Build 41: `scripts\build-release.ps1` creates a labeled release set (default `PVTK_1`): jar, exe (zip), Setup.exe, SHA256.
+- Build 40: two new **Option** items (ON by default): a "Hãy đợi..." wait that lasts over 10 s shows "Tính năng chưa khả dụng" and stops waiting; the "Vận hành lỗi" form is blocked, shows "Tính năng chưa khả dụng" and keeps the previous screen. Saved in `~/.pvtk/guard.properties`.
+- Build 39: more compact Option menu (11px font); **A-/A+** buttons on the menu bar plus Smaller/Larger/Default font size items; **Option → Font...** picks a system font or a .ttf/.otf file at runtime (saved in `~/.pvtk/font.properties`).
+- Build 38: fixed blurry/blocky graphics: the game's large scene buffer is drawn at high resolution (`pvtk.offrender`) and then scaled down to the screen, and zooming uses smooth interpolation instead of nearest-neighbor. README lists all commands.
 - Build 37: `scripts\apply-hd.ps1` replaces the original PNGs in `resources\` with the HD versions (preview, `-Run` to apply, automatic backup). The shim recognizes HD PNGs through a marker chunk and keeps the old logical size (new `HdApply`, `HdMark`).
 - Build 36: upscaled HD images are stored in `resources\hd\` (previously `%USERPROFILE%\.pvtk\hd\out`); old images are imported automatically, `extract-apk.ps1` keeps `hd\`, `build-dist.ps1` bundles it with the other assets.
 - Build 35: folder reorganization: `CHANGELOG/` holds the changelogs, `scripts/` holds the `.ps1` files (run from the repo root: `.\scripts\run-bytecode.ps1`).

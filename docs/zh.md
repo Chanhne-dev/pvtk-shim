@@ -55,6 +55,8 @@ EXE 启动错误会写入 `%USERPROFILE%\.pvtk\crash.log`。
 默认隐藏。打开游戏窗口顶部的 **Option** 菜单：
 - **Option → IP server**：显示可选列表：*主服务器 (123.30.142.219)*（固定）或已保存的自定义 IP。
 - **Option → Edit IP...**：**Thêm...**（添加，输入 `IP` 或 `IP:端口`）或 **Xoá**（删除）自定义 IP。主服务器不可删除。
+- **Option → 缩小/放大/默认字号** 及菜单栏 **A-/A+** 按钮（中间显示百分比）可运行时调整字号，每步 5%（50%–250%）。
+- **Option → 字体...**：选择系统字体或 **选择 .ttf/.otf 文件...**，带预览。保存于 `~/.pvtk/font.properties`。部分游戏界面会缓存布局，需重新打开界面才能完全生效。
 - 主服务器保持游戏自身使用的地址。自定义 IP：游戏所有 socket 连接转到该 IP；仅当条目带端口且游戏连接 30000 端口时才替换端口。
 - 仅对新连接生效：修改后请返回登录界面或重启游戏。保存在 `~/.pvtk/server.properties`，可用 `-Dpvtk.server=IP[:端口]` 预设。
 
@@ -78,6 +80,7 @@ EXE 启动错误会写入 `%USERPROFILE%\.pvtk\crash.log`。
 - 字体中缺失的字符（如“Máy chủ”框中的 ◄ ►）会自动改用系统字体绘制，不再显示方框。
 - 小字难以阅读（尤其是窄体字体）：用 `-FontMin 15` 设置最小字号，或提高 `-FontScale 1.15`。
 - 字体必须包含越南语字形（ă â ê ô ơ ư đ 及声调符号），否则会显示方框（日志有警告）。字体宽窄不同会使布局偏移，可用 `-FontScale` 微调。
+- 画面马赛克源于游戏先把场景画到 320x480 缓冲区再放大：现在该缓冲区按 `pvtk.offrender` 以高分辨率绘制（默认随窗口大小；太慢时可用 `-Dpvtk.offrender=1` 关闭）。
 
 ## 6. 保存的数据
 `~/.pvtk/rms`（RecordStore）、`~/.pvtk/fs`（FileConnection）、`~/.pvtk/screenshots`、`~/.pvtk/badimg`、`~/.pvtk/crash.log`。

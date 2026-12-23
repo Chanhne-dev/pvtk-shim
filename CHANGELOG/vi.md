@@ -2,9 +2,13 @@
 
 [English](en.md) | [中文](zh.md) | [README](../README.vi.md)
 
-Phiên bản đánh số theo "Bản" nội bộ (11 → 37).
+Phiên bản đánh số theo "Bản" nội bộ (11 → 41).
 
 ## Mới nhất
+- Bản 41: `scripts\build-release.ps1` tạo bộ phát hành gắn nhãn (mặc định `PVTK_1`): jar, exe (zip), Setup.exe, SHA256.
+- Bản 40: hai tùy chọn mới ở **Option** (mặc định BẬT): hộp thoại "Hãy đợi..." chờ quá 10 giây thì báo "Tính năng chưa khả dụng" và thoát chờ; Form "Vận hành lỗi" bị chặn, báo "Tính năng chưa khả dụng" và giữ nguyên màn hình trước. Lưu ở `~/.pvtk/guard.properties`.
+- Bản 39: menu Option gọn hơn (chữ 11px); thêm nút **A-/A+** trên thanh menu và mục Giảm/Tăng/Mặc định cỡ chữ; **Option → Font chữ...** chọn font hệ thống hoặc file .ttf/.otf ngay khi đang chạy (lưu ở `~/.pvtk/font.properties`).
+- Bản 38: sửa hình vỡ nét: bộ đệm cảnh lớn của game được vẽ ở độ phân giải cao (`pvtk.offrender`) rồi mới thu nhỏ lên màn hình, và phóng to bằng nội suy mượt thay vì lấy điểm gần nhất. README liệt kê toàn bộ lệnh.
 - Bản 37: `scripts\apply-hd.ps1` thay hẳn PNG gốc trong `resources\` bằng bản HD (xem trước, `-Run` để thực hiện, tự sao lưu). Shim nhận PNG HD qua chunk đánh dấu và giữ kích thước logic cũ (thêm `HdApply`, `HdMark`).
 - Bản 36: ảnh HD đã phóng to lưu trong `resources\hd\` (trước là `%USERPROFILE%\.pvtk\hd\out`); ảnh cũ được tự nhập vào, `extract-apk.ps1` giữ lại `hd\`, `build-dist.ps1` đóng gói cùng tài nguyên.
 - Bản 35: sắp xếp lại thư mục: `CHANGELOG/` chứa nhật ký cập nhật, `scripts/` chứa các file `.ps1` (chạy từ thư mục gốc: `.\scripts\run-bytecode.ps1`).

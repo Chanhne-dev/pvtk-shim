@@ -299,7 +299,7 @@ public class Graphics {
             throw new NullPointerException("img");
         }
         int[] p = anchorImage(x, y, img.getWidth(), img.getHeight(), anchor);
-        if (rs == 1 && img.hd() == null) {
+        if (rs == 1 && !img.hiRes()) {
             g2.drawImage(img.getBufferedImage(), p[0], p[1], null);
             return;
         }
@@ -311,11 +311,10 @@ public class Graphics {
      * vung nguon HD = vung logic * he so; ket qua van chiem dung w x h don vi logic.
      */
     private void blit(Image src, int xs, int ys, int w, int h, int transform, int dx, int dy) {
-        BufferedImage lo = src.getBufferedImage();
-        BufferedImage hd = src.hdFor(rs);
-        BufferedImage use = hd != null ? hd : lo;
-        double kx = use.getWidth() / (double) lo.getWidth();
-        double ky = use.getHeight() / (double) lo.getHeight();
+        BufferedImage hd = src.drawSource(rs);
+        BufferedImage use = hd != null ? hd : src.getBufferedImage();
+        double kx = use.getWidth() / (double) src.getWidth();
+        double ky = use.getHeight() / (double) src.getHeight();
         int sx0 = (int) Math.round(xs * kx);
         int sy0 = (int) Math.round(ys * ky);
         int sx1 = Math.min(use.getWidth(), (int) Math.round((xs + w) * kx));
@@ -329,7 +328,15 @@ public class Graphics {
         at.translate(dx, dy);
         at.concatenate(Image.matrix(transform, w, h));
         at.scale(w / (double) sw, h / (double) sh);
+        Object oldHint = g2.getRenderingHint(RenderingHints.KEY_INTERPOLATION);
+        if (hd != null) {
+            // nguon co do phan giai cao hon: noi suy muot khi thu nho, khong bi rang cua
+            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        }
         g2.drawImage(use.getSubimage(sx0, sy0, sw, sh), at, null);
+        if (hd != null) {
+            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, oldHint);
+        }
     }
 
     public void drawRegion(Image src, int xSrc, int ySrc, int w, int h, int transform, int xDest, int yDest,
@@ -366,7 +373,7 @@ public class Graphics {
         }
         boolean swap = transform >= 4;
         int[] p = anchorImage(xDest, yDest, swap ? h : w, swap ? w : h, anchor);
-        if (rs > 1 || src.hd() != null) {
+        if (rs > 1 || src.hiRes()) {
             blit(src, xSrc, ySrc, w, h, transform, p[0], p[1]);
             return;
         }
@@ -436,7 +443,14 @@ public class Graphics {
             w = Math.round(image.getWidth() * s);
             h = Math.round(image.getHeight() * s);
         }
-        BufferedImage use = image.hdFor(rs) != null ? image.hdFor(rs) : image.getBufferedImage();
+        BufferedImage hdSrc = image.drawSource(rs);
+        BufferedImage use = hdSrc != null ? hdSrc : image.getBufferedImage();
+        Object oldHint = g2.getRenderingHint(RenderingHints.KEY_INTERPOLATION);
+        if (hdSrc != null || com.pvtk.desktop.Config.IMG_SMOOTH) {
+            // phong to bo dem game: noi suy muot thay vi lay diem gan nhat (gay vo hinh)
+            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        }
         g2.drawImage(use, 0, 0, w, h, null);
+        g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, oldHint);
     }
 }
