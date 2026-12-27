@@ -1,6 +1,7 @@
 <#
   Dong goi TOAN BO (shim + code game + tai nguyen) thanh 1 JAR va 1 EXE chay doc lap.
-    .\scripts\build-dist.ps1 -Version 1.0.0     # -> dist\pvtk.jar, dist\PvtkShim\PvtkShim.exe, dist\PvtkShim-win64.zip
+    .\scripts\build-dist.ps1                    # -> dist\PVTK-2-1.2.0.jar, dist\PVTK 2\PVTK 2.exe, dist\PVTK-2-1.2.0-windows.zip
+    .\scripts\build-dist.ps1 -Setup             # them dist\PVTK-2-1.2.0-setup.exe (can Inno Setup 6, hoac WiX 3)
     .\scripts\build-dist.ps1 -JarOnly           # chi tao jar
   Tuy chon: -Width -Height -Scale -FontScale (tham so mac dinh cua exe), -Console (hien cua so log).
   Dieu kien: da chay  .\scripts\extract-apk.ps1 -Apk <pvtk.apk>  (tao resources\ va bytecode\classes.jar). JDK 17+.
@@ -8,6 +9,7 @@
 #>
 param(
   [switch]$JarOnly,
+  [switch]$Setup,              # tao them file cai dat PVTK-2-<ver>-setup.exe
   [int]$Width = 320,
   [int]$Height = 568,
   [string]$Scale = "auto",   # so (1, 1.5) hoac "auto" = to nhat vua man hinh luc chay
@@ -18,7 +20,7 @@ param(
   [int]$Render = 0,            # he so ve o do phan giai that (0 = tu dong theo -Scale)
   [string]$HdDir = "",         # (tuy chon) thu muc anh HD khac; mac dinh dung resources\hd
   [string]$MIDlet = "",        # lop MIDlet (mac dinh doc tu resources\jad.properties)
-  [string]$Version = "1.0.0",
+  [string]$Version = "1.2.0",
   [switch]$Console
 )
 $ErrorActionPreference = "Stop"
@@ -68,6 +70,7 @@ if ($FontFile -ne "") {
   if ($ext -ne ".otf") { $ext = ".ttf" }
   Copy-Item $FontFile (Join-Path $fd ("game" + $ext))
 }
+$iconIco = ""
 # icon ung dung: data\icon.png -> icon.png trong jar (icon cua so) + icon.ico (icon exe)
 $iconPng = Join-Path $root "data\icon.png"
 $iconIco = ""
@@ -115,7 +118,10 @@ if ((Test-Path $hdStage) -and (Get-ChildItem $hdStage -Filter *.png -ErrorAction
 }
 $mf = Join-Path $build "manifest.txt"
 @("Main-Class: com.pvtk.desktop.Main", "") | Set-Content -Path $mf -Encoding ASCII
-$jar = Join-Path $dist "pvtk.jar"
+$AppName = "PVTK 2"
+$Base = "PVTK-2-$Version"
+$jarName = "$Base.jar"
+$jar = Join-Path $dist $jarName
 & jar cfm $jar $mf -C $stage .
 if ($LASTEXITCODE -ne 0) { exit 1 }
 Write-Host ("Da tao $jar (" + [math]::Round((Get-Item $jar).Length / 1MB, 1) + " MB)")
@@ -138,13 +144,80 @@ if ($FontScale -gt 0) { $opts += "-Dpvtk.fontscale=$FontScale" }
 if ($Render -gt 0) { $opts += "-Dpvtk.render=$Render" }
 if ($FontMin -gt 0) { $opts += "-Dpvtk.fontmin=$FontMin" }
 if ($Font -ne "") { $opts += "-Dpvtk.font=$Font" }
-$a = @("--type", "app-image", "--name", "PvtkShim", "--description", "Phong Vân Truyền Kỳ 2", "--app-version", $Version,
-  "--input", $input, "--main-jar", "pvtk.jar", "--main-class", "com.pvtk.desktop.Main",
+$a = @("--type", "app-image", "--name", $AppName, "--description", "Phong Vân Truyền Kỳ 2", "--app-version", $Version,
+  "--input", $input, "--main-jar", $jarName, "--main-class", "com.pvtk.desktop.Main",
   "--dest", $dist, "--add-modules", "java.base,java.desktop,java.logging,java.xml,java.naming,java.management,java.prefs,jdk.unsupported")
 foreach ($o in $opts) { $a += @("--java-options", $o) }
 if ($iconIco -ne "") { $a += @("--icon", $iconIco) }
 if ($Console) { $a += "--win-console" }
 & jpackage @a
 if ($LASTEXITCODE -ne 0) { Write-Host "jpackage loi (can JDK 17+ tren Windows)."; exit 1 }
-Compress-Archive -Force -Path (Join-Path $dist "PvtkShim") -DestinationPath (Join-Path $dist "PvtkShim-win64.zip")
-Write-Host "Da tao $dist\PvtkShim\PvtkShim.exe va $dist\PvtkShim-win64.zip (upload len Release)"
+# --- nen thanh zip (thu lai neu Windows/antivirus dang khoa file vua tao) ---
+$appDir = Join-Path $dist $AppName
+$zip = Join-Path $dist "$Base-windows.zip"
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$zipped = $false
+for ($i = 1; $i -le 8 -and -not $zipped; $i++) {
+  try {
+    if (Test-Path $zip) { Remove-Item -Force $zip }
+    [System.IO.Compression.ZipFile]::CreateFromDirectory($appDir, $zip, [System.IO.Compression.CompressionLevel]::Optimal, $true)
+    $zipped = $true
+  } catch {
+    Write-Host "Nen zip lan $i that bai ($($_.Exception.Message)); doi 3 giay roi thu lai..."
+    Start-Sleep -Seconds 3
+  }
+}
+if (-not $zipped) { Write-Host "Khong nen duoc zip (file bi khoa). Tam tat antivirus cho thu muc dist roi chay lai, hoac dung thu muc '$appDir' truc tiep." }
+$msg = "Da tao $appDir\$AppName.exe"
+if ($zipped) { $msg += " va $zip" }
+Write-Host $msg
+
+# --- Setup.exe ---
+if ($Setup) {
+  $out = $dist
+  $setupBase = "$Base-setup"
+  $iscc = Get-Command iscc -ErrorAction SilentlyContinue
+  if (-not $iscc) {
+    foreach ($p in "$env:ProgramFiles\Inno Setup 6\ISCC.exe", "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe") {
+      if (Test-Path $p) { $iscc = Get-Item $p; break }
+    }
+  }
+  if ($iscc) {
+    $iss = Join-Path $build "setup.iss"
+    $iconLine = if ($iconIco -ne "") { "SetupIconFile=$iconIco" } else { "" }
+    @"
+[Setup]
+AppId={{8F3B6C1E-2D4A-4E7B-9C51-3A7D5E9B1F20}
+AppName=$AppName
+AppVersion=$Version
+AppPublisher=$AppName
+DefaultDirName={autopf}\$AppName
+DefaultGroupName=$AppName
+OutputDir=$out
+OutputBaseFilename=$setupBase
+Compression=lzma2
+SolidCompression=yes
+ArchitecturesAllowed=x64
+ArchitecturesInstallIn64BitMode=x64
+UninstallDisplayIcon={app}\$AppName.exe
+$iconLine
+[Tasks]
+Name: "desktopicon"; Description: "Tao bieu tuong ngoai Desktop"
+[Files]
+Source: "$appDir\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
+[Icons]
+Name: "{group}\$AppName"; Filename: "{app}\$AppName.exe"
+Name: "{autodesktop}\$AppName"; Filename: "{app}\$AppName.exe"; Tasks: desktopicon
+[Run]
+Filename: "{app}\$AppName.exe"; Description: "Chay $AppName"; Flags: nowait postinstall skipifsilent
+"@ | Set-Content -Path $iss -Encoding UTF8
+    & $iscc.Source $iss
+    if ($LASTEXITCODE -ne 0) { Write-Host "Inno Setup loi."; exit 1 }
+    Write-Host "Da tao $out\$setupBase.exe"
+  } elseif (Get-Command candle -ErrorAction SilentlyContinue) {
+    & jpackage --type exe --app-image $appDir --name "$AppName Setup" --app-version $Version --dest $out --win-menu --win-shortcut --win-dir-chooser
+    if ($LASTEXITCODE -ne 0) { Write-Host "jpackage --type exe loi."; exit 1 }
+  } else {
+    Write-Host "KHONG tao duoc Setup.exe: chua cai Inno Setup 6 (https://jrsoftware.org/isdl.php) hoac WiX 3. Cai Inno Setup roi chay lai: .\scripts\build-dist.ps1 -Setup"
+  }
+}

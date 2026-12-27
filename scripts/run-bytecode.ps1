@@ -37,7 +37,7 @@ param(
 )
 $ErrorActionPreference = "Stop"
 $RepoRoot = Split-Path -Parent $PSScriptRoot   # goc repo (script nam trong scripts\)
-# Mac dinh dung chinh thu muc pvtk-shim (xem scripts\extract-apk.ps1): resources\, data\classes.dex, bytecode\
+# Mac dinh dung chinh thu muc pvtk_2 (xem scripts\extract-apk.ps1): resources\, data\classes.dex, bytecode\
 if ($Dest -eq "") { $Dest = $RepoRoot }
 if ($Dex -eq "") { $Dex = Join-Path $RepoRoot "data\classes.dex" }
 if ($Enjarify -eq "" -and (Test-Path (Join-Path $RepoRoot "tools\enjarify\enjarify\main.py"))) { $Enjarify = Join-Path $RepoRoot "tools\enjarify" }

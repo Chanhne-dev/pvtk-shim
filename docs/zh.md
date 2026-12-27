@@ -1,4 +1,4 @@
-# pvtk-shim：中文文档
+# PVTK 2：中文文档
 
 [Tiếng Việt](vi.md) | [English](en.md) | [README](../README.zh.md) | [更新日志](../CHANGELOG/zh.md)
 
@@ -19,9 +19,9 @@
    - `-FontScale 1.1`：调整字号（1 为原始大小）。
    - `-NoVerify`：遇到 `VerifyError` 时使用。
    - `-Diag`：输出 `GameView.drawFragmentBox` 的异常表。
-3. 打包：`.\scripts\build-dist.ps1 -Version 1.0.0`，生成 `dist\pvtk.jar`（`java -jar pvtk.jar`）、`dist\PvtkShim\PvtkShim.exe` 和 `dist\PvtkShim-win64.zip`。JAR/EXE 内含全部游戏代码和资源，可独立运行。
+3. 打包：`.\scripts\build-dist.ps1 -Version 1.0.0`，生成 `dist\PVTK-2-1.2.0.jar`（`java -jar PVTK-2-1.2.0.jar`）、`dist\PVTK 2\PVTK 2.exe` 和 `dist\PVTK-2-1.2.0-windows.zip`。JAR/EXE 内含全部游戏代码和资源，可独立运行。
 4. 发布（在本机构建，不在 GitHub 自动构建）：先提交并推送 `main`，然后执行
-   `gh release create v1.0.0 dist\pvtk.jar dist\PvtkShim-win64.zip --title "v1.0.0" --target main`
+   `gh release create v1.0.0 dist\PVTK-2-1.2.0.jar dist\PVTK-2-1.2.0-windows.zip --title "v1.0.0" --target main`
    Release 包含游戏的代码和资源；若无发行权，请使用 `--draft` 或保持私有。
 5. 清理旧目录：先 `.\scripts-extra\cleanup.ps1`（预览），再 `.\scripts-extra\cleanup.ps1 -Run`。
 
@@ -68,7 +68,7 @@ EXE 启动错误会写入 `%USERPROFILE%\.pvtk2\crash.log`。
   1. `.\scripts\run-bytecode.ps1 -HdDump`，然后进入游戏并浏览多个界面：每张解码出的游戏图片都会导出到 `%USERPROFILE%\.pvtk2\hd\src`。
   2. `.\scripts-extra\upscale-assets.ps1` 自动下载 Real-ESRGAN（模型 `realesrgan-x4plus-anime`，4 倍），把新图片放大到 `resources\hd\`（与其他资源同目录；旧的 `%USERPROFILE%\.pvtk2\hd\out` 中的 HD 图会自动导入）。可重复运行，只处理新图片（`-Force` 重做）。
   3. `.\scripts\run-bytecode.ps1 -Scale 1.5`：游戏会自动使用 HD 图片（关闭：`-NoHd`）。
-  4. `.\scripts\build-dist.ps1`：把 HD 图片打包进 `pvtk.jar` / `PvtkShim.exe`（`-HdDir` 指定其他目录）。
+  4. `.\scripts\build-dist.ps1`：把 HD 图片打包进 `pvtk.jar` / `PVTK 2.exe`（`-HdDir` 指定其他目录）。
 - **用 HD 版本直接替换原始 PNG**（不再并存）：`.\scripts-extra\apply-hd.ps1` 预览，`.\scripts-extra\apply-hd.ps1 -Run` 执行（原图备份到 `data\resources-backup`）。游戏仍看到原来的逻辑尺寸，shim 自动换算并清晰绘制。仅替换独立的 `.png` 文件；`.pd` 包内的图片仍使用 `resources\hd\`。
 - 为什么进游戏后不如 HD 文件清晰：游戏以较小的逻辑尺寸（约 40-50px）绘制图标。`-Scale 1` 时窗口只有这么多像素，HD 图会被缩回去。要看到 HD 细节需要更多像素：`-Scale 1.5` 或 `-Scale 2`（窗口更大）。自构建 33 起，HD 图使用高质量滤波缩小（不再有锯齿/黑边）。
 - 只有导出过的图片才有 HD 版本；游戏中没出现过的图片没有。用字体绘制的文字保持矢量，不需要 AI。

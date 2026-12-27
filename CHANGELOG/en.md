@@ -2,9 +2,10 @@
 
 [Tiếng Việt](vi.md) | [中文](zh.md) | [README](../README.en.md)
 
-Versions use internal build numbers (11 to 61).
+Versions use internal build numbers (11 to 62).
 
 ## Latest
+- Build 62: build artifacts are now named **PVTK 2** version 1.2.0 (`dist\PVTK-2-1.2.0.jar`, `dist\PVTK 2\PVTK 2.exe`, `dist\PVTK-2-1.2.0-windows.zip`); the "PvtkShim"/"pvtk-shim" name is gone from the project. `build-dist.ps1 -Setup` also builds `PVTK-2-1.2.0-setup.exe` (Inno Setup 6, or WiX 3). Zipping retries up to 8 times when Windows/antivirus holds a file (the `jrt-fs.jar ... being used by another process` error).
 - Build 61: fixes the freeze after entering the server (`NoClassDefFoundError: org/json/JSONException` in `GameWorld.doGetIsOpen`): Android ships `org.json`, desktop JDKs do not, so a compact `org.json` (JSONObject/JSONArray/JSONException) was added under `src/compat`, compiled only when the game's `classes.jar` lacks it.
 - Build 60: added `run-bytecode.ps1 -DeviceId <id>` (`-Dpvtk.deviceid`) to send the device ID of the phone the token came from; default stays machine-generated.
 - Build 59: the game window and login dialog are titled **Phong Vân Truyền Kỳ 2** and use `data\icon.png` as icon (looked up via `-Dpvtk.icon`, `icon.png` inside the jar, `data\icon.png`); `build-dist.ps1` bundles it in the jar and builds `icon.ico` for the exe. Optional scripts (`cleanup`, `build-release`, `upscale-assets`, `apply-hd`) moved to `scripts-extra\`, which is git-ignored.
@@ -42,7 +43,7 @@ Versions use internal build numbers (11 to 61).
 - Build 27: true-resolution rendering (`-Render`, defaults from `-Scale`): sharp vector text and smooth shapes. AI HD images/icons: `-HdDump` exports images, `scripts\upscale-assets.ps1` upscales them with Real-ESRGAN, the game and `scripts\build-dist.ps1` use/bundle HD images automatically (`-NoHd` to disable).
 - Build 26: server bar at the top of the window: Main server (fixed 123.30.142.219) or a custom IP (`IP` or `IP:port`). Saved in `~/.pvtk/server.properties`, presettable with `-Dpvtk.server`. Applies to new connections only.
 - Docs split: a separate `README`, `docs/` file and changelog for each language.
-- Packaging: `scripts\build-dist.ps1` builds `pvtk.jar` and `PvtkShim.exe` with all game code and assets bundled. `Main` writes `%USERPROFILE%\.pvtk\crash.log` and shows a dialog when data is missing.
+- Packaging: `scripts\build-dist.ps1` builds `pvtk.jar` and `PVTK 2.exe` with all game code and assets bundled. `Main` writes `%USERPROFILE%\.pvtk\crash.log` and shows a dialog when data is missing.
 - `scripts\extract-apk.ps1`: extracts `data\`, `resources\`, `bytecode\classes.jar` from the APK (replaces `setup.ps1`).
 - `data\`, `resources\`, `bytecode\`, `tools\` are empty with notes only. `.gitignore` excludes game assets.
 - No automatic GitHub build: the workflow was removed; build locally, then `gh release create`.

@@ -1,4 +1,4 @@
-# pvtk-shim
+# PVTK 2
 
 [Tiếng Việt](README.vi.md) | [中文](README.zh.md) | [Docs](docs/en.md) | [Changelog](CHANGELOG/en.md)
 
@@ -18,13 +18,13 @@ Run the J2ME-origin Android game **WorldOL** on Java desktop (Java2D/Swing). The
 .\scripts\run-bytecode.ps1 -Width 480 -Height 720 -Scale 1
 .\scripts\build-dist.ps1 -Version 1.0.0
 ```
-Packaged output goes to `dist\` (`pvtk.jar`, `PvtkShim.exe`).
+Packaged output goes to `dist\` (`pvtk.jar`, `PVTK 2.exe`).
 
 See [docs/en.md](docs/en.md) for details.
 
 ## Command reference
 
-Run every command from the `pvtk-shim` root folder.
+Run every command from the `pvtk_2` root folder.
 
 ### Scripts (`scripts\`)
 
@@ -32,7 +32,7 @@ Run every command from the `pvtk-shim` root folder.
 |---|---|---|
 | `.\scripts\extract-apk.ps1` | `-Apk` APK file · `-Old` old folder · `-Enjarify` path · `-SkipJar` skip dex→jar · `-Force` | Extract data from the APK (`data\`, `resources\`, `bytecode\classes.jar`) |
 | `.\scripts\run-bytecode.ps1` | `-Width -Height -Scale` (number or `auto`) · `-Render` · `-FontScale -FontMin -Font -FontFile` · `-HdDump -NoHd -HdDir` · `-Debug -Diag -NoVerify -Reconvert` · `-Dest -Dex -Dex2Jar -Enjarify` | Run the game from the original bytecode |
-| `.\scripts\build-dist.ps1` | `-Version` · `-JarOnly` · `-Console` · `-Width -Height -Scale -Render` · `-FontScale -FontMin -Font -FontFile` · `-HdDir` | Package `dist\pvtk.jar` and `PvtkShim.exe` (with all data inside) |
+| `.\scripts\build-dist.ps1` | `-Version` · `-JarOnly` · `-Setup` · `-Console` · `-Width -Height -Scale -Render` · `-FontScale -FontMin -Font -FontFile` · `-HdDir` | Package `dist\PVTK-2-1.2.0.jar` and `PVTK 2.exe` (with all data inside) |
 | `.\scripts-extra\upscale-assets.ps1` | `-FromResources -Resources` export PNGs · `-Model -Factor -Tool` · `-HdDir -OutDir` · `-Force` | Export PNGs, upscale images with AI (Real-ESRGAN) into `resources\hd\` |
 | `.\scripts-extra\apply-hd.ps1` | `-Run` · `-NoBackup` · `-Resources -HdDir -Backup` | Replace original PNGs in `resources\` with HD versions (preview, `-Run` to apply) |
 | `.\scripts-extra\cleanup.ps1` | `-Root` · `-Run` | List / delete old folders (Recycle Bin) |
@@ -64,7 +64,7 @@ Run every command from the `pvtk-shim` root folder.
 | `pvtk.loader` `pvtk.dedup` `pvtk.debug` | `false` / `true` |
 
 ```powershell
-java -Dpvtk.width=480 -Dpvtk.height=720 -Dpvtk.scale=auto -jar dist\pvtk.jar
+java -Dpvtk.width=480 -Dpvtk.height=720 -Dpvtk.scale=auto -jar dist\PVTK-2-1.2.0.jar
 ```
 
 ### Git and Release
@@ -72,9 +72,9 @@ java -Dpvtk.width=480 -Dpvtk.height=720 -Dpvtk.scale=auto -jar dist\pvtk.jar
 git add .
 git commit -m "message"
 git branch -M main
-git remote add origin https://github.com/Chanhne-dev/pvtk-shim.git
+git remote add origin https://github.com/Chanhne-dev/pvtk_2.git
 git push -u origin main
-gh release create v1.0.0 dist\pvtk.jar dist\PvtkShim-win64.zip --title "v1.0.0" --notes "Shim JAR + EXE" --target main
+gh release create v1.0.0 dist\PVTK-2-1.2.0.jar dist\PVTK-2-1.2.0-windows.zip --title "v1.0.0" --notes "Shim JAR + EXE" --target main
 ```
 
 ### In-game menu

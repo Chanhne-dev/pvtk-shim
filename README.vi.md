@@ -1,4 +1,4 @@
-# pvtk-shim
+# PVTK 2
 
 [English](README.en.md) | [中文](README.zh.md) | [Tài liệu](docs/vi.md) | [Nhật ký cập nhật](CHANGELOG/vi.md)
 
@@ -18,13 +18,13 @@ Chạy game Android gốc J2ME **WorldOL** trên Java desktop (Java2D/Swing). D�
 .\scripts\run-bytecode.ps1 -Width 480 -Height 720 -Scale 1
 .\scripts\build-dist.ps1 -Version 1.0.0
 ```
-Kết quả đóng gói nằm trong `dist\` (`pvtk.jar`, `PvtkShim.exe`).
+Kết quả đóng gói nằm trong `dist\` (`pvtk.jar`, `PVTK 2.exe`).
 
 Chi tiết xem [docs/vi.md](docs/vi.md).
 
 ## Danh sách lệnh
 
-Chạy tất cả lệnh từ thư mục gốc `pvtk-shim`.
+Chạy tất cả lệnh từ thư mục gốc `pvtk_2`.
 
 ### Script (`scripts\`)
 
@@ -32,7 +32,7 @@ Chạy tất cả lệnh từ thư mục gốc `pvtk-shim`.
 |---|---|---|
 | `.\scripts\extract-apk.ps1` | `-Apk` file APK · `-Old` thư mục cũ · `-Enjarify` đường dẫn · `-SkipJar` bỏ bước dex→jar · `-Force` | Trích xuất dữ liệu từ APK (`data\`, `resources\`, `bytecode\classes.jar`) |
 | `.\scripts\run-bytecode.ps1` | `-Width -Height -Scale` (số hoặc `auto`) · `-Render` · `-FontScale -FontMin -Font -FontFile` · `-HdDump -NoHd -HdDir` · `-Debug -Diag -NoVerify -Reconvert` · `-Dest -Dex -Dex2Jar -Enjarify` | Chạy game từ bytecode gốc |
-| `.\scripts\build-dist.ps1` | `-Version` · `-JarOnly` · `-Console` · `-Width -Height -Scale -Render` · `-FontScale -FontMin -Font -FontFile` · `-HdDir` | Đóng gói `dist\pvtk.jar`, `PvtkShim.exe` (kèm toàn bộ dữ liệu) |
+| `.\scripts\build-dist.ps1` | `-Version` · `-JarOnly` · `-Setup` · `-Console` · `-Width -Height -Scale -Render` · `-FontScale -FontMin -Font -FontFile` · `-HdDir` | Đóng gói `dist\PVTK-2-1.2.0.jar`, `PVTK 2.exe` (kèm toàn bộ dữ liệu) |
 | `.\scripts-extra\upscale-assets.ps1` | `-FromResources -Resources` xuất PNG · `-Model -Factor -Tool` · `-HdDir -OutDir` · `-Force` | Xuất PNG, phóng to ảnh bằng AI (Real-ESRGAN) vào `resources\hd\` |
 | `.\scripts-extra\apply-hd.ps1` | `-Run` · `-NoBackup` · `-Resources -HdDir -Backup` | Thay PNG gốc trong `resources\` bằng bản HD (xem trước, `-Run` để thực hiện) |
 | `.\scripts-extra\cleanup.ps1` | `-Root` · `-Run` | Liệt kê / xóa thư mục cũ (Thùng rác) |
@@ -64,7 +64,7 @@ Chạy tất cả lệnh từ thư mục gốc `pvtk-shim`.
 | `pvtk.loader` `pvtk.dedup` `pvtk.debug` | `false` / `true` |
 
 ```powershell
-java -Dpvtk.width=480 -Dpvtk.height=720 -Dpvtk.scale=auto -jar dist\pvtk.jar
+java -Dpvtk.width=480 -Dpvtk.height=720 -Dpvtk.scale=auto -jar dist\PVTK-2-1.2.0.jar
 ```
 
 ### Git và Release
@@ -72,9 +72,9 @@ java -Dpvtk.width=480 -Dpvtk.height=720 -Dpvtk.scale=auto -jar dist\pvtk.jar
 git add .
 git commit -m "message"
 git branch -M main
-git remote add origin https://github.com/Chanhne-dev/pvtk-shim.git
+git remote add origin https://github.com/Chanhne-dev/pvtk_2.git
 git push -u origin main
-gh release create v1.0.0 dist\pvtk.jar dist\PvtkShim-win64.zip --title "v1.0.0" --notes "Shim JAR + EXE" --target main
+gh release create v1.0.0 dist\PVTK-2-1.2.0.jar dist\PVTK-2-1.2.0-windows.zip --title "v1.0.0" --notes "Shim JAR + EXE" --target main
 ```
 
 ### Menu trong game

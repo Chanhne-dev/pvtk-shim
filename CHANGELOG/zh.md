@@ -2,9 +2,10 @@
 
 [Tiếng Việt](vi.md) | [English](en.md) | [README](../README.zh.md)
 
-版本号使用内部构建编号（11 至 61）。
+版本号使用内部构建编号（11 至 62）。
 
 ## 最新
+- 第 62 版：构建产物更名为 **PVTK 2** 1.2.0（`dist\PVTK-2-1.2.0.jar`、`dist\PVTK 2\PVTK 2.exe`、`dist\PVTK-2-1.2.0-windows.zip`），项目中不再出现 “PvtkShim”/“pvtk-shim”。`build-dist.ps1 -Setup` 还会生成 `PVTK-2-1.2.0-setup.exe`（Inno Setup 6 或 WiX 3）。文件被 Windows/杀毒软件占用时，压缩最多重试 8 次（即 `jrt-fs.jar ... being used by another process` 错误）。
 - 第 61 版：修复进入服务器后卡死（`GameWorld.doGetIsOpen` 抛出 `NoClassDefFoundError: org/json/JSONException`）：Android 自带 `org.json`，桌面 JDK 没有，因此在 `src/compat` 加入精简版 `org.json`（JSONObject/JSONArray/JSONException），仅当游戏的 `classes.jar` 缺少时才编译。
 - 第 60 版：新增 `run-bytecode.ps1 -DeviceId <id>`（`-Dpvtk.deviceid`），可发送取得令牌的手机的设备 ID；默认仍按本机生成。
 - 第 59 版：游戏窗口和登录对话框标题改为 **Phong Vân Truyền Kỳ 2**，并使用 `data\icon.png` 作为图标（依次查找 `-Dpvtk.icon`、jar 内的 `icon.png`、`data\icon.png`）；`build-dist.ps1` 会把图标打入 jar 并为 exe 生成 `icon.ico`。可选脚本（`cleanup`、`build-release`、`upscale-assets`、`apply-hd`）移到 `scripts-extra\`，该目录已加入 `.gitignore`。
@@ -42,7 +43,7 @@
 - 构建 27：真实分辨率渲染（`-Render`，默认随 `-Scale`）：清晰的矢量文字和平滑图形。AI 高清图片/图标：`-HdDump` 导出图片，`scripts\upscale-assets.ps1` 用 Real-ESRGAN 放大，游戏和 `scripts\build-dist.ps1` 自动使用/打包 HD 图片（`-NoHd` 关闭）。
 - 构建 26：窗口顶部新增服务器栏：主服务器（固定 123.30.142.219）或自定义 IP（`IP` 或 `IP:端口`）。保存在 `~/.pvtk/server.properties`，可用 `-Dpvtk.server` 预设，仅对新连接生效。
 - 文档拆分：每种语言各有独立的 `README`、`docs/` 文档和更新日志。
-- 打包：`scripts\build-dist.ps1` 生成内含全部游戏代码和资源的 `pvtk.jar` 与 `PvtkShim.exe`。缺少数据时，`Main` 写入 `%USERPROFILE%\.pvtk\crash.log` 并弹出对话框。
+- 打包：`scripts\build-dist.ps1` 生成内含全部游戏代码和资源的 `pvtk.jar` 与 `PVTK 2.exe`。缺少数据时，`Main` 写入 `%USERPROFILE%\.pvtk\crash.log` 并弹出对话框。
 - `scripts\extract-apk.ps1`：从 APK 解包出 `data\`、`resources\`、`bytecode\classes.jar`（取代 `setup.ps1`）。
 - `data\`、`resources\`、`bytecode\`、`tools\` 保持为空，仅含说明。`.gitignore` 排除游戏资产。
 - 不再在 GitHub 自动构建：已删除 workflow，在本机构建后执行 `gh release create`。

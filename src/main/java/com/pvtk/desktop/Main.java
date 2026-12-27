@@ -78,7 +78,7 @@ public final class Main {
         }
         if (!java.awt.GraphicsEnvironment.isHeadless()) {
             javax.swing.JOptionPane.showMessageDialog(null, msg + "\n\nChi tiet: " + new java.io.File(Config.HOME, "crash.log"),
-                    "PvtkShim", javax.swing.JOptionPane.ERROR_MESSAGE);
+                    AppInfo.NAME, javax.swing.JOptionPane.ERROR_MESSAGE);
         }
         System.exit(1);
     }

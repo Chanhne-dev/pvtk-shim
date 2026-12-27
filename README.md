@@ -1,4 +1,4 @@
-# pvtk-shim
+# PVTK 2
 
 WorldOL · Java2D/Swing · J2ME shim
 
@@ -9,7 +9,7 @@ WorldOL · Java2D/Swing · J2ME shim
 | 中文 | [README.zh.md](README.zh.md) | [docs/zh.md](docs/zh.md) | [CHANGELOG/zh.md](CHANGELOG/zh.md) |
 
 ```
-pvtk-shim/
+pvtk_2/
 ├─ src/                 shim source
 ├─ data/                (empty) pvtk.apk, classes.dex
 ├─ resources/           (empty) game assets

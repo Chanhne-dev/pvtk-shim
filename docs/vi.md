@@ -1,4 +1,4 @@
-# pvtk-shim: Tài liệu tiếng Việt
+# PVTK 2: Tài liệu tiếng Việt
 
 [English](en.md) | [中文](zh.md) | [README](../README.vi.md) | [Nhật ký cập nhật](../CHANGELOG/vi.md)
 
@@ -19,9 +19,9 @@ Repo không chứa code/tài nguyên game. Các thư mục `data\`, `resources\`
    - `-FontScale 1.1`: chỉnh cỡ chữ (1 = cỡ gốc).
    - `-NoVerify`: dùng khi gặp `VerifyError`.
    - `-Diag`: xuất bảng ngoại lệ của `GameView.drawFragmentBox`.
-3. Đóng gói: `.\scripts\build-dist.ps1 -Version 1.0.0` cho ra `dist\pvtk.jar` (`java -jar pvtk.jar`), `dist\PvtkShim\PvtkShim.exe` và `dist\PvtkShim-win64.zip`. JAR/EXE chứa TOÀN BỘ code + tài nguyên game, chạy độc lập.
+3. Đóng gói: `.\scripts\build-dist.ps1 -Version 1.0.0` cho ra `dist\PVTK-2-1.2.0.jar` (`java -jar PVTK-2-1.2.0.jar`), `dist\PVTK 2\PVTK 2.exe` và `dist\PVTK-2-1.2.0-windows.zip`. JAR/EXE chứa TOÀN BỘ code + tài nguyên game, chạy độc lập.
 4. Release (build trên máy, không build tự động trên GitHub): commit và push `main` trước, rồi
-   `gh release create v1.0.0 dist\pvtk.jar dist\PvtkShim-win64.zip --title "v1.0.0" --target main`
+   `gh release create v1.0.0 dist\PVTK-2-1.2.0.jar dist\PVTK-2-1.2.0-windows.zip --title "v1.0.0" --target main`
    Bản Release chứa code và tài nguyên game, nên để `--draft`/private nếu bạn không có quyền phân phối.
 5. Dọn thư mục cũ: `.\scripts-extra\cleanup.ps1` (xem trước) rồi `.\scripts-extra\cleanup.ps1 -Run`.
 
@@ -68,7 +68,7 @@ Mặc định ẩn. Mở menu **Option** ở đầu cửa sổ game:
   1. `.\scripts\run-bytecode.ps1 -HdDump` rồi chơi, vào nhiều màn hình: mỗi ảnh game giải mã được xuất ra `%USERPROFILE%\.pvtk2\hd\src`.
   2. `.\scripts-extra\upscale-assets.ps1` tự tải Real-ESRGAN (model `realesrgan-x4plus-anime`, x4) và phóng to ảnh mới vào `resources\hd\` (cùng thư mục tài nguyên; ảnh HD cũ ở `%USERPROFILE%\.pvtk2\hd\out` được tự nhập vào). Chạy lại được, chỉ xử lý ảnh mới (`-Force` để làm lại).
   3. `.\scripts\run-bytecode.ps1 -Scale 1.5`: game tự dùng ảnh HD nếu có (tắt: `-NoHd`).
-  4. `.\scripts\build-dist.ps1`: đóng gói ảnh HD vào `pvtk.jar` / `PvtkShim.exe` (`-HdDir` để chỉ thư mục khác).
+  4. `.\scripts\build-dist.ps1`: đóng gói ảnh HD vào `pvtk.jar` / `PVTK 2.exe` (`-HdDir` để chỉ thư mục khác).
 - **Thay hẳn PNG gốc bằng bản HD** (không giữ song song): `.\scripts-extra\apply-hd.ps1` xem trước, `.\scripts-extra\apply-hd.ps1 -Run` thực hiện (sao lưu ảnh gốc vào `data\resources-backup`). Game vẫn thấy kích thước logic cũ, shim tự chia và vẽ nét. Chỉ áp dụng cho file `.png` rời; ảnh trong gói `.pd` vẫn dùng `resources\hd\`.
 - Vì sao vào game nhìn không nét bằng file ảnh HD: game vẽ icon ở kích thước logic nhỏ (khoảng 40-50px). Ở `-Scale 1` cửa sổ chỉ có đúng chừng đó điểm ảnh nên ảnh HD bị thu nhỏ lại. Muốn thấy độ nét HD cần nhiều điểm ảnh hơn: `-Scale 1.5` hoặc `-Scale 2` (cửa sổ to hơn). Từ Bản 33 ảnh HD được thu nhỏ bằng lọc chất lượng cao (không còn răng cưa/viền đen).
 - Chỉ ảnh game đã được xuất mới có bản HD; ảnh chưa gặp khi chơi sẽ không có. Chữ vẽ bằng font vẫn là vector, không cần AI.

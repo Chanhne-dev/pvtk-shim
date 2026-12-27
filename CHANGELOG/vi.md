@@ -2,9 +2,10 @@
 
 [English](en.md) | [中文](zh.md) | [README](../README.vi.md)
 
-Phiên bản đánh số theo "Bản" nội bộ (11 → 61).
+Phiên bản đánh số theo "Bản" nội bộ (11 → 62).
 
 ## Mới nhất
+- Bản 62: tên bản dựng đổi thành **PVTK 2** phiên bản 1.2.0 (`dist\PVTK-2-1.2.0.jar`, `dist\PVTK 2\PVTK 2.exe`, `dist\PVTK-2-1.2.0-windows.zip`); bỏ hẳn tên "PvtkShim"/"pvtk-shim" khỏi dự án. `build-dist.ps1 -Setup` tạo thêm `PVTK-2-1.2.0-setup.exe` (Inno Setup 6, hoặc WiX 3). Nén zip thử lại tối đa 8 lần khi Windows/antivirus đang khóa file (lỗi `jrt-fs.jar ... being used by another process`).
 - Bản 61: sửa đứng hình sau khi vào server (`NoClassDefFoundError: org/json/JSONException` ở `GameWorld.doGetIsOpen`): Android có sẵn `org.json` còn JDK desktop thì không, nên thêm bản rút gọn `org.json` (JSONObject/JSONArray/JSONException) vào `src/compat`; chỉ được biên dịch khi `classes.jar` của game không có.
 - Bản 60: thêm `run-bytecode.ps1 -DeviceId <id>` (thuộc tính `-Dpvtk.deviceid`) để gửi lên server đúng ID thiết bị của điện thoại đã lấy token; mặc định vẫn tự sinh theo máy.
 - Bản 59: cửa sổ game và hộp thoại đăng nhập mang tên **Phong Vân Truyền Kỳ 2** và dùng icon `data\icon.png` (tìm theo `-Dpvtk.icon`, `icon.png` trong jar, `data\icon.png`); `build-dist.ps1` đóng gói icon vào jar và tự tạo `icon.ico` cho exe. Script phụ (`cleanup`, `build-release`, `upscale-assets`, `apply-hd`) chuyển sang `scripts-extra\` và thư mục này nằm trong `.gitignore`.
@@ -42,7 +43,7 @@ Phiên bản đánh số theo "Bản" nội bộ (11 → 61).
 - Bản 27: vẽ ở độ phân giải thật (`-Render`, mặc định theo `-Scale`): chữ vector sắc nét, hình vẽ mượt. Ảnh/icon HD bằng AI: `-HdDump` xuất ảnh, `scripts\upscale-assets.ps1` phóng to bằng Real-ESRGAN, game và `scripts\build-dist.ps1` tự dùng/đóng gói ảnh HD (`-NoHd` để tắt).
 - Bản 26: thanh chọn server ở đầu cửa sổ: Server chính (123.30.142.219 cố định) hoặc IP tùy chỉnh (`IP` hoặc `IP:cổng`). Lưu ở `~/.pvtk/server.properties`, đặt trước bằng `-Dpvtk.server`. Chỉ áp dụng cho kết nối mới.
 - Tách tài liệu: `README` riêng từng ngôn ngữ, `docs/` riêng từng ngôn ngữ, nhật ký cập nhật riêng từng ngôn ngữ.
-- Đóng gói: `scripts\build-dist.ps1` tạo `pvtk.jar` và `PvtkShim.exe` chứa toàn bộ code và tài nguyên game. `Main` ghi `%USERPROFILE%\.pvtk\crash.log` và hiện hộp thoại khi thiếu dữ liệu.
+- Đóng gói: `scripts\build-dist.ps1` tạo `pvtk.jar` và `PVTK 2.exe` chứa toàn bộ code và tài nguyên game. `Main` ghi `%USERPROFILE%\.pvtk\crash.log` và hiện hộp thoại khi thiếu dữ liệu.
 - `scripts\extract-apk.ps1`: trích xuất `data\`, `resources\`, `bytecode\classes.jar` từ APK (thay `setup.ps1`).
 - Các thư mục `data\`, `resources\`, `bytecode\`, `tools\` để trống, chỉ có ghi chú. `.gitignore` chặn tài sản game.
 - Không build tự động trên GitHub: đã xóa workflow, build trên máy rồi `gh release create`.
