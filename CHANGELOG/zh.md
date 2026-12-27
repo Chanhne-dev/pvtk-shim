@@ -2,9 +2,11 @@
 
 [Tiếng Việt](vi.md) | [English](en.md) | [README](../README.zh.md)
 
-版本号使用内部构建编号（11 至 59）。
+版本号使用内部构建编号（11 至 61）。
 
 ## 最新
+- 第 61 版：修复进入服务器后卡死（`GameWorld.doGetIsOpen` 抛出 `NoClassDefFoundError: org/json/JSONException`）：Android 自带 `org.json`，桌面 JDK 没有，因此在 `src/compat` 加入精简版 `org.json`（JSONObject/JSONArray/JSONException），仅当游戏的 `classes.jar` 缺少时才编译。
+- 第 60 版：新增 `run-bytecode.ps1 -DeviceId <id>`（`-Dpvtk.deviceid`），可发送取得令牌的手机的设备 ID；默认仍按本机生成。
 - 第 59 版：游戏窗口和登录对话框标题改为 **Phong Vân Truyền Kỳ 2**，并使用 `data\icon.png` 作为图标（依次查找 `-Dpvtk.icon`、jar 内的 `icon.png`、`data\icon.png`）；`build-dist.ps1` 会把图标打入 jar 并为 exe 生成 `icon.ico`。可选脚本（`cleanup`、`build-release`、`upscale-assets`、`apply-hd`）移到 `scripts-extra\`，该目录已加入 `.gitignore`。
 - 构建 58：修复登录菜单空白及许多缺失的精灵/动画：PVTK2 通过 `PipActivity.getClassLoader().getResourceAsStream("assets/...")` 读取资源，而脚本把 `assets` 内容直接放入 `resources\`。`GameLoader` 现在也加载 `PipActivity`，并在失败时去掉 `assets/` 前缀重试。
 - 构建 57：针对登录菜单空白的诊断：游戏读取缺失资源时记录 `THIEU TAI NGUYEN: <路径>`；新增 `run-bytecode.ps1 -ExLog`，把所有异常（包括被游戏吞掉的）写入 `bytecode\exceptions.log`。

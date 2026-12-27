@@ -2,9 +2,11 @@
 
 [English](en.md) | [中文](zh.md) | [README](../README.vi.md)
 
-Phiên bản đánh số theo "Bản" nội bộ (11 → 59).
+Phiên bản đánh số theo "Bản" nội bộ (11 → 61).
 
 ## Mới nhất
+- Bản 61: sửa đứng hình sau khi vào server (`NoClassDefFoundError: org/json/JSONException` ở `GameWorld.doGetIsOpen`): Android có sẵn `org.json` còn JDK desktop thì không, nên thêm bản rút gọn `org.json` (JSONObject/JSONArray/JSONException) vào `src/compat`; chỉ được biên dịch khi `classes.jar` của game không có.
+- Bản 60: thêm `run-bytecode.ps1 -DeviceId <id>` (thuộc tính `-Dpvtk.deviceid`) để gửi lên server đúng ID thiết bị của điện thoại đã lấy token; mặc định vẫn tự sinh theo máy.
 - Bản 59: cửa sổ game và hộp thoại đăng nhập mang tên **Phong Vân Truyền Kỳ 2** và dùng icon `data\icon.png` (tìm theo `-Dpvtk.icon`, `icon.png` trong jar, `data\icon.png`); `build-dist.ps1` đóng gói icon vào jar và tự tạo `icon.ico` cho exe. Script phụ (`cleanup`, `build-release`, `upscale-assets`, `apply-hd`) chuyển sang `scripts-extra\` và thư mục này nằm trong `.gitignore`.
 - Bản 58: sửa menu đăng nhập trống và nhiều sprite/ani thiếu: PVTK2 đọc tài nguyên bằng `PipActivity.getClassLoader().getResourceAsStream("assets/...")`, nhưng script chỉ đặt nội dung `assets` thẳng vào `resources\`. `GameLoader` giờ cũng nạp `PipActivity` và tự thử lại đường dẫn bỏ tiền tố `assets/`.
 - Bản 57: chẩn đoán menu đăng nhập trống: log `THIEU TAI NGUYEN: <đường dẫn>` khi game đọc tài nguyên không có; thêm `run-bytecode.ps1 -ExLog` ghi mọi exception (kể cả loại game đã nuốt) vào `bytecode\exceptions.log`.

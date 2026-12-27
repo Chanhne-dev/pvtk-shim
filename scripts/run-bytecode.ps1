@@ -31,6 +31,7 @@ param(
   [string]$HdDir = "",         # thu muc HD (mac dinh ~/.pvtk2/hd)
   [switch]$Reconvert,
   [switch]$NoVerify,
+  [string]$DeviceId = "",      # ID thiet bi gui len server (mac dinh: tu sinh theo may); dung ID cua dien thoai da lay token
   [switch]$ExLog,              # ghi MOI exception (ke ca da bi game nuot) ra bytecode\exceptions.log
   [switch]$Debug
 )
@@ -123,6 +124,7 @@ if ($HdDump) { $hdOpts += "-Dpvtk.hddump=true" }
 if ($Font -ne "") { $hdOpts += "-Dpvtk.font=$Font" }
 if ($FontMin -gt 0) { $hdOpts += "-Dpvtk.fontmin=$FontMin" }
 if ($FontFile -ne "") { $hdOpts += "-Dpvtk.fontfile=$FontFile" }
+if ($DeviceId -ne "") { $hdOpts += "-Dpvtk.deviceid=$DeviceId" }
 if ($NoHd) { $hdOpts += "-Dpvtk.hd=false" }
 if ($HdDir -ne "") { $hdOpts += "-Dpvtk.hddir=$HdDir" }
 $iconFile = Join-Path $RepoRoot "data\icon.png"   # icon cua so game

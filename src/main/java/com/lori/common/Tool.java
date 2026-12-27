@@ -166,6 +166,11 @@ public class Tool {
 
     /** ID thiet bi on dinh theo may + nguoi dung. */
     public static String getgetDeviceId() {
+        // -Dpvtk.deviceid=<id>: dung ID thiet bi cua may Android da lay token (server co the gan token voi ID nay)
+        String forced = System.getProperty("pvtk.deviceid", "").trim();
+        if (forced.length() > 0) {
+            return forced;
+        }
         String seed = System.getProperty("user.name", "u") + "|" + System.getProperty("os.name", "os") + "|"
                 + getLocalMacAddress();
         return String.format("%016x", seed.hashCode() & 0xffffffffL);

@@ -2,9 +2,11 @@
 
 [Tiếng Việt](vi.md) | [中文](zh.md) | [README](../README.en.md)
 
-Versions use internal build numbers (11 to 59).
+Versions use internal build numbers (11 to 61).
 
 ## Latest
+- Build 61: fixes the freeze after entering the server (`NoClassDefFoundError: org/json/JSONException` in `GameWorld.doGetIsOpen`): Android ships `org.json`, desktop JDKs do not, so a compact `org.json` (JSONObject/JSONArray/JSONException) was added under `src/compat`, compiled only when the game's `classes.jar` lacks it.
+- Build 60: added `run-bytecode.ps1 -DeviceId <id>` (`-Dpvtk.deviceid`) to send the device ID of the phone the token came from; default stays machine-generated.
 - Build 59: the game window and login dialog are titled **Phong Vân Truyền Kỳ 2** and use `data\icon.png` as icon (looked up via `-Dpvtk.icon`, `icon.png` inside the jar, `data\icon.png`); `build-dist.ps1` bundles it in the jar and builds `icon.ico` for the exe. Optional scripts (`cleanup`, `build-release`, `upscale-assets`, `apply-hd`) moved to `scripts-extra\`, which is git-ignored.
 - Build 58: fixes the empty login menu and many missing sprites/animations: PVTK2 reads resources through `PipActivity.getClassLoader().getResourceAsStream("assets/...")`, while the script puts the `assets` contents directly into `resources\`. `GameLoader` now also loads `PipActivity` and retries the path without the `assets/` prefix.
 - Build 57: diagnostics for the empty login menu: logs `THIEU TAI NGUYEN: <path>` when the game reads a missing resource; new `run-bytecode.ps1 -ExLog` writes every exception (including ones the game swallows) to `bytecode\exceptions.log`.
