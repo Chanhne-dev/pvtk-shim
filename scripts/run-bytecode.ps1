@@ -12,24 +12,26 @@
   Tuy chon: -Reconvert (chuyen lai dex->jar), -NoVerify (tat kiem tra bytecode neu gap VerifyError)
 #>
 param(
+  [string]$MIDlet = "",       # lop MIDlet (mac dinh doc tu resources\jad.properties)
   [string]$Dest = "",
   [string]$Dex2Jar = "",
   [string]$Enjarify = "",
   [switch]$Diag,
   [string]$Dex = "",
-  [int]$Width = 480,
-  [int]$Height = 720,
-  [string]$Scale = "1",   # so (1, 1.5) hoac "auto" = to nhat vua man hinh
+  [int]$Width = 320,
+  [int]$Height = 568,
+  [string]$Scale = "1.5",   # so (1, 1.5) hoac "auto" = to nhat vua man hinh
   [double]$FontScale = 0,
   [string]$Font = "",          # ten font he thong (vd "Segoe UI", "Microsoft YaHei")
   [string]$FontFile = "",      # hoac duong dan file .ttf/.otf (ap dung cho TOAN BO chu)
   [int]$FontMin = 0,           # co chu toi thieu (px), vd 15: nhan nho de doc hon
   [int]$Render = 0,            # he so ve o do phan giai that (1..4); 0 = tu dong theo -Scale
-  [switch]$HdDump,             # xuat anh game ra ~/.pvtk/hd/src de AI phong to (xem scripts\upscale-assets.ps1)
+  [switch]$HdDump,             # xuat anh game ra ~/.pvtk2/hd/src de AI phong to (xem scripts-extra\upscale-assets.ps1)
   [switch]$NoHd,               # khong dung anh HD
-  [string]$HdDir = "",         # thu muc HD (mac dinh ~/.pvtk/hd)
+  [string]$HdDir = "",         # thu muc HD (mac dinh ~/.pvtk2/hd)
   [switch]$Reconvert,
   [switch]$NoVerify,
+  [switch]$ExLog,              # ghi MOI exception (ke ca da bi game nuot) ra bytecode\exceptions.log
   [switch]$Debug
 )
 $ErrorActionPreference = "Stop"
@@ -92,9 +94,17 @@ if ($Diag) {
 if (Test-Path $outShim) { Remove-Item -Recurse -Force $outShim }
 New-Item -ItemType Directory -Force -Path $outShim | Out-Null
 $list = Join-Path $bc "shim-sources.txt"
-Get-ChildItem $shimSrc -Recurse -Filter *.java |
-  ForEach-Object { '"' + $_.FullName.Replace('\', '/') + '"' } |
-  Set-Content -Path $list -Encoding ASCII
+# lop tuong thich: chi them neu classes.jar cua game thieu (vd. PVTK2 khong co CameraListener...)
+$compat = Join-Path $RepoRoot "src\compat\java"
+$have = (& jar tf $jar) -join "`n"
+$srcFiles = @(Get-ChildItem $shimSrc -Recurse -Filter *.java)
+if (Test-Path $compat) {
+  foreach ($f in Get-ChildItem $compat -Recurse -Filter *.java) {
+    $cls = $f.FullName.Substring($compat.Length + 1).Replace('\', '/').Replace('.java', '.class')
+    if ($have -notmatch [regex]::Escape($cls)) { $srcFiles += $f; Write-Host "Them lop tuong thich: $cls" }
+  }
+}
+$srcFiles | ForEach-Object { '"' + $_.FullName.Replace('\', '/') + '"' } | Set-Content -Path $list -Encoding ASCII
 Write-Host "Bien dich shim..."
 & javac -encoding UTF-8 -nowarn -cp $jar -d $outShim "@$list"
 if ($LASTEXITCODE -ne 0) { Write-Host "Bien dich shim loi (xem thong bao o tren)."; exit 1 }
@@ -104,6 +114,7 @@ $log = Join-Path $bc "run.log"
 $dbg = if ($Debug) { "true" } else { "false" }
 $jvmExtra = @()
 if ($NoVerify) { $jvmExtra += "-XX:-BytecodeVerificationRemote" }
+if ($ExLog) { $jvmExtra += "-Xlog:exceptions=info:file=$(Join-Path $bc 'exceptions.log'):none" }
 Write-Host "Chay bytecode goc. Log: $log"
 $ErrorActionPreference = "Continue"
 $hdOpts = @()
@@ -114,5 +125,22 @@ if ($FontMin -gt 0) { $hdOpts += "-Dpvtk.fontmin=$FontMin" }
 if ($FontFile -ne "") { $hdOpts += "-Dpvtk.fontfile=$FontFile" }
 if ($NoHd) { $hdOpts += "-Dpvtk.hd=false" }
 if ($HdDir -ne "") { $hdOpts += "-Dpvtk.hddir=$HdDir" }
+$iconFile = Join-Path $RepoRoot "data\icon.png"   # icon cua so game
+if (Test-Path $iconFile) { $hdOpts += "-Dpvtk.icon=$iconFile" }
+# lop MIDlet: -MIDlet > jad.properties (MIDlet-Class) > com.hz.GameMIDlet
+if ($MIDlet -eq "") {
+  $MIDlet = "com.hz.GameMIDlet"
+  $jadf = Join-Path $res "jad.properties"
+  if (Test-Path $jadf) {
+    $m = Select-String -Path $jadf -Pattern '^\s*MIDlet-Class\s*=\s*(\S+)' | Select-Object -First 1
+    if ($m) { $MIDlet = $m.Matches[0].Groups[1].Value }
+  }
+}
+$midletEntry = ($MIDlet.Replace('.', '/') + ".class")
+if (((& jar tf $jar) -notcontains $midletEntry)) {
+  Write-Host "CANH BAO: classes.jar khong co lop $MIDlet. Cac lop giong MIDlet:"
+  (& jar tf $jar) | Where-Object { $_ -match 'MIDlet' } | ForEach-Object { Write-Host "  $_" }
+  Write-Host "Chi dinh dung lop bang -MIDlet <ten.day.du> (xem jad.properties hoac AndroidManifest)."
+}
 & java @jvmExtra @hdOpts "-Dfile.encoding=UTF-8" "-Dpvtk.width=$Width" "-Dpvtk.height=$Height" "-Dpvtk.scale=$Scale" $(if ($FontScale -gt 0) { "-Dpvtk.fontscale=$FontScale" }) "-Dpvtk.debug=$dbg" `
-  -cp "$outShim;$jar;$res" com.pvtk.desktop.Main 2>&1 | ForEach-Object { "$_" } | Tee-Object -FilePath $log
+  -cp "$outShim;$jar;$res" com.pvtk.desktop.Main $MIDlet 2>&1 | ForEach-Object { "$_" } | Tee-Object -FilePath $log

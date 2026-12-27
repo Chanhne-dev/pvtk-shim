@@ -23,9 +23,9 @@ The repo contains no game code or assets. The folders `data\`, `resources\`, `by
 4. Release (built locally, no automatic GitHub build): commit and push `main` first, then
    `gh release create v1.0.0 dist\pvtk.jar dist\PvtkShim-win64.zip --title "v1.0.0" --target main`
    A Release contains the game's code and assets, so use `--draft`/private unless you have distribution rights.
-5. Clean old folders: `.\scripts\cleanup.ps1` (dry run), then `.\scripts\cleanup.ps1 -Run`.
+5. Clean old folders: `.\scripts-extra\cleanup.ps1` (dry run), then `.\scripts-extra\cleanup.ps1 -Run`.
 
-EXE startup errors are written to `%USERPROFILE%\.pvtk\crash.log`.
+EXE startup errors are written to `%USERPROFILE%\.pvtk2\crash.log`.
 
 ## 4. Keys
 | Keyboard | J2ME |
@@ -53,22 +53,23 @@ Mouse = touch screen. F12 = dump all thread stacks (diagnostics).
 
 ## 5b. Server selection
 Hidden by default. Open the **Option** menu at the top of the game window:
-- **Option → IP server**: shows the list to choose from: *Main server (123.30.142.219)* (fixed) or a saved custom IP.
+- **Option → IP server**: shows the list to choose from: *Main server (103.68.254.52)* (fixed) or a saved custom IP.
 - **Option → Edit IP...**: **Add...** (type `IP` or `IP:port`) or **Delete** a custom IP. The main server cannot be deleted.
 - **Option → Smaller/Larger/Default font** and the **A-/A+** buttons (percentage in the middle) on the menu bar change font size at runtime, 5% per step (50%–250%).
-- **Option → Font...**: pick a system font or **Choose .ttf/.otf file...**, with preview. Saved in `~/.pvtk/font.properties`. Some game screens cache their layout, so reopen the screen to fully apply.
+- **Option → Font...**: pick a system font or **Choose .ttf/.otf file...**, with preview. Saved in `~/.pvtk2/font.properties`. Some game screens cache their layout, so reopen the screen to fully apply.
+- **Option → "Hãy đợi..." dialog** / **"Vận hành lỗi" error** (check boxes, ON by default): see Build 40. Waiting for the server longer than `-Dpvtk.waitsecs` seconds (default 10) shows "Tính năng chưa khả dụng" and stops waiting; the game loop's "Vận hành lỗi" form is not shown, a notice appears and the previous screen stays. Hard off: `-Dpvtk.waitguard=false`, `-Dpvtk.runguard=false`. Saved in `~/.pvtk2/guard.properties`.
 - Main server keeps the address the game itself uses. A custom IP redirects every socket connection to it; the port is replaced only if the entry has one and the game is connecting to port 30000.
-- Applies to NEW connections: after changing, go back to the login screen or restart the game. Saved in `~/.pvtk/server.properties`; presettable with `-Dpvtk.server=IP[:port]`.
+- Applies to NEW connections: after changing, go back to the login screen or restart the game. Saved in `~/.pvtk2/server.properties`; presettable with `-Dpvtk.server=IP[:port]`.
 
 ## 5c. Sharp text and icons (true-resolution rendering + AI)
 - **Text**: by default the game is drawn at the window's real resolution (`pvtk.render` = `-Scale` rounded up; e.g. `-Scale 1.5` renders at 2x then downsamples). Text uses vector fonts, so it is very sharp. Manual override: `-Render 1..4`. Images without an HD version are smoothly interpolated (disable: `-Dpvtk.imgsmooth=false`).
 - **Icons/images with AI (Real-ESRGAN)**: game images are small bitmaps, so they need AI upscaling. Run it on your machine (needs a Vulkan-capable GPU):
-  0. (Optional, no gameplay needed) `.\scripts\upscale-assets.ps1 -FromResources` exports every `.png` under `resources\` to `hd\src` (run `scripts\run-bytecode.ps1` once first). Images inside `.pd` packs can only be exported in step 1.
-  1. `.\scripts\run-bytecode.ps1 -HdDump`, then play and visit many screens: every decoded game image is exported to `%USERPROFILE%\.pvtk\hd\src`.
-  2. `.\scripts\upscale-assets.ps1` downloads Real-ESRGAN (model `realesrgan-x4plus-anime`, x4) and upscales new images into `resources\hd\` (next to the other assets; old HD images from `%USERPROFILE%\.pvtk\hd\out` are imported automatically). Re-runnable, only new images are processed (`-Force` to redo).
+  0. (Optional, no gameplay needed) `.\scripts-extra\upscale-assets.ps1 -FromResources` exports every `.png` under `resources\` to `hd\src` (run `scripts\run-bytecode.ps1` once first). Images inside `.pd` packs can only be exported in step 1.
+  1. `.\scripts\run-bytecode.ps1 -HdDump`, then play and visit many screens: every decoded game image is exported to `%USERPROFILE%\.pvtk2\hd\src`.
+  2. `.\scripts-extra\upscale-assets.ps1` downloads Real-ESRGAN (model `realesrgan-x4plus-anime`, x4) and upscales new images into `resources\hd\` (next to the other assets; old HD images from `%USERPROFILE%\.pvtk2\hd\out` are imported automatically). Re-runnable, only new images are processed (`-Force` to redo).
   3. `.\scripts\run-bytecode.ps1 -Scale 1.5`: the game uses the HD images automatically (disable: `-NoHd`).
   4. `.\scripts\build-dist.ps1`: bundles the HD images into `pvtk.jar` / `PvtkShim.exe` (`-HdDir` for another folder).
-- **Replace the original PNGs with the HD versions** (no parallel copies): `.\scripts\apply-hd.ps1` previews, `.\scripts\apply-hd.ps1 -Run` applies (originals are backed up to `data\resources-backup`). The game still sees the old logical size; the shim divides and draws it sharply. Only loose `.png` files are replaced; images inside `.pd` packs keep using `resources\hd\`.
+- **Replace the original PNGs with the HD versions** (no parallel copies): `.\scripts-extra\apply-hd.ps1` previews, `.\scripts-extra\apply-hd.ps1 -Run` applies (originals are backed up to `data\resources-backup`). The game still sees the old logical size; the shim divides and draws it sharply. Only loose `.png` files are replaced; images inside `.pd` packs keep using `resources\hd\`.
 - Why the game looks less sharp than the HD files: the game draws icons at a small logical size (about 40-50px). At `-Scale 1` the window has only that many pixels, so the HD image is shrunk back. To see HD detail you need more pixels: `-Scale 1.5` or `-Scale 2` (larger window). Since Build 33, HD images are downscaled with a high-quality filter (no more jaggies/dark fringes).
 - Only images that were exported have an HD version; images not seen while playing will not. Text drawn with fonts stays vector and needs no AI.
 
@@ -83,7 +84,7 @@ Applies to ALL text drawn by the game with fonts (text baked into images is unch
 - Blocky graphics came from the game drawing the scene into a 320x480 buffer and then zooming it: this buffer is now drawn at high resolution according to `pvtk.offrender` (default follows window size; `-Dpvtk.offrender=1` disables it if it is too slow).
 
 ## 6. Saved data
-`~/.pvtk/rms` (RecordStore), `~/.pvtk/fs` (FileConnection), `~/.pvtk/screenshots`, `~/.pvtk/badimg`, `~/.pvtk/crash.log`.
+`~/.pvtk2/rms` (RecordStore), `~/.pvtk2/fs` (FileConnection), `~/.pvtk2/screenshots`, `~/.pvtk2/badimg`, `~/.pvtk2/crash.log`.
 
 ## 7. Known limits
 - Not supported: audio (`javax.microedition.media`), SMS, camera, PIM, ads, payments.
@@ -95,4 +96,4 @@ Applies to ALL text drawn by the game with fonts (text baked into images is unch
 - Use `-Debug` and read `bytecode\run.log`: key/mouse events, network connections, missing images.
 - Press F12 while the game runs to see where threads are waiting.
 - Logs contain the account name (in hex) and server addresses. Do not share them publicly.
-- Bad images are saved to `~/.pvtk/badimg`.
+- Bad images are saved to `~/.pvtk2/badimg`.

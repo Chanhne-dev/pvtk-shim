@@ -33,9 +33,9 @@ Run every command from the `pvtk-shim` root folder.
 | `.\scripts\extract-apk.ps1` | `-Apk` APK file · `-Old` old folder · `-Enjarify` path · `-SkipJar` skip dex→jar · `-Force` | Extract data from the APK (`data\`, `resources\`, `bytecode\classes.jar`) |
 | `.\scripts\run-bytecode.ps1` | `-Width -Height -Scale` (number or `auto`) · `-Render` · `-FontScale -FontMin -Font -FontFile` · `-HdDump -NoHd -HdDir` · `-Debug -Diag -NoVerify -Reconvert` · `-Dest -Dex -Dex2Jar -Enjarify` | Run the game from the original bytecode |
 | `.\scripts\build-dist.ps1` | `-Version` · `-JarOnly` · `-Console` · `-Width -Height -Scale -Render` · `-FontScale -FontMin -Font -FontFile` · `-HdDir` | Package `dist\pvtk.jar` and `PvtkShim.exe` (with all data inside) |
-| `.\scripts\upscale-assets.ps1` | `-FromResources -Resources` export PNGs · `-Model -Factor -Tool` · `-HdDir -OutDir` · `-Force` | Export PNGs, upscale images with AI (Real-ESRGAN) into `resources\hd\` |
-| `.\scripts\apply-hd.ps1` | `-Run` · `-NoBackup` · `-Resources -HdDir -Backup` | Replace original PNGs in `resources\` with HD versions (preview, `-Run` to apply) |
-| `.\scripts\cleanup.ps1` | `-Root` · `-Run` | List / delete old folders (Recycle Bin) |
+| `.\scripts-extra\upscale-assets.ps1` | `-FromResources -Resources` export PNGs · `-Model -Factor -Tool` · `-HdDir -OutDir` · `-Force` | Export PNGs, upscale images with AI (Real-ESRGAN) into `resources\hd\` |
+| `.\scripts-extra\apply-hd.ps1` | `-Run` · `-NoBackup` · `-Resources -HdDir -Backup` | Replace original PNGs in `resources\` with HD versions (preview, `-Run` to apply) |
+| `.\scripts-extra\cleanup.ps1` | `-Root` · `-Run` | List / delete old folders (Recycle Bin) |
 
 ### Examples
 ```powershell
@@ -43,17 +43,17 @@ Run every command from the `pvtk-shim` root folder.
 .\scripts\run-bytecode.ps1 -Width 480 -Height 720 -Scale auto
 .\scripts\run-bytecode.ps1 -FontFile "F:\fonts\BarlowCondensed-Medium.ttf" -FontMin 15
 .\scripts\run-bytecode.ps1 -HdDump                         # export images from the game
-.\scripts\upscale-assets.ps1 -FromResources                # export PNGs + AI upscale
-.\scripts\apply-hd.ps1 ; .\scripts\apply-hd.ps1 -Run       # preview / replace original PNGs
+.\scripts-extra\upscale-assets.ps1 -FromResources                # export PNGs + AI upscale
+.\scripts-extra\apply-hd.ps1 ; .\scripts-extra\apply-hd.ps1 -Run       # preview / replace original PNGs
 .\scripts\build-dist.ps1 -Version 1.0.0 -FontFile "F:\fonts\BarlowCondensed-Medium.ttf"
-.\scripts\cleanup.ps1 ; .\scripts\cleanup.ps1 -Run
+.\scripts-extra\cleanup.ps1 ; .\scripts-extra\cleanup.ps1 -Run
 ```
 
 ### Java properties (`-D`, when running `java` directly)
 
 | `-D` | |
 |---|---|
-| `pvtk.width` `pvtk.height` | 480 × 720 |
+| `pvtk.width` `pvtk.height` | 320 × 568 |
 | `pvtk.scale` | `1`, `1.5`, `auto` · `pvtk.fit=false` |
 | `pvtk.render` `pvtk.offrender` | 1–4 · 1–4 |
 | `pvtk.waitguard` `pvtk.runguard` `pvtk.waitsecs` | true · true · 10 |
@@ -79,7 +79,7 @@ gh release create v1.0.0 dist\pvtk.jar dist\PvtkShim-win64.zip --title "v1.0.0" 
 
 ### In-game menu
 
-**Option → IP server** chooses the main server (123.30.142.219) or a custom IP · **Option → Edit IP...** adds/deletes IPs · **Option → Smaller/Larger font**, **Font...** (or the **A-/A+** buttons on the menu bar) · **F12** prints thread states.
+**Option → IP server** chooses the main server (103.68.254.52) or a custom IP · **Option → Edit IP...** adds/deletes IPs · **Option → Smaller/Larger font**, **Font...** (or the **A-/A+** buttons on the menu bar) · **F12** prints thread states.
 
 #### Release (Build 41)
-`.\scripts\build-release.ps1` creates `release\PVTK_1\` with `PVTK_1.jar`, `PVTK_1-win64.zip` (exe), `PVTK_1-Setup.exe` (needs Inno Setup 6 or WiX) and `SHA256.txt`; `-Tag PVTK_2` changes the label, `-Apk file.apk` copies the game's original APK (the port is Java Swing, so it has no APK of its own), `-NoSetup` skips Setup.exe.
+`.\scripts-extra\build-release.ps1` creates `release\PVTK_1\` with `PVTK_1.jar`, `PVTK_1-win64.zip` (exe), `PVTK_1-Setup.exe` (needs Inno Setup 6 or WiX) and `SHA256.txt`; `-Tag PVTK_2` changes the label, `-Apk file.apk` copies the game's original APK (the port is Java Swing, so it has no APK of its own), `-NoSetup` skips Setup.exe.

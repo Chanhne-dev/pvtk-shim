@@ -7,6 +7,9 @@ bytecode/*
 !bytecode/README*.md
 tools/*
 !tools/README*.md
+# Script phụ không cần cho dự án (không đưa lên GitHub)
+scripts-extra/
+
 build/
 dist/
 out/
@@ -16,6 +19,13 @@ target/
 *.apk
 *.dex
 *.rar
-# Release binaries
-release/*.zip
-release/**/*.zip
+*.apks
+*.xapk
+*.aab
+*.obb
+*.so
+release/
+.pvtk/
+.pvtk2/
+run.log
+crash.log

@@ -29,6 +29,17 @@ public class Form extends Screen {
         return items.size() - 1;
     }
 
+    /** Noi dung chu cac muc (dung de ghi log). */
+    synchronized String describe() {
+        StringBuilder sb = new StringBuilder();
+        for (Item i : items) {
+            if (i instanceof StringItem) {
+                sb.append(((StringItem) i).getText()).append(' ');
+            }
+        }
+        return sb.toString().trim();
+    }
+
     public int append(String str) {
         return append(new StringItem(null, str));
     }

@@ -16,7 +16,7 @@ public final class Main {
 
     public static void main(String[] args) throws Exception {
         DedupStream.install();
-        String cls = args.length > 0 ? args[0] : "com.hz.GameMIDlet";
+        String cls = args.length > 0 ? args[0] : System.getProperty("pvtk.midlet", "com.hz.GameMIDlet");
         Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
             public void uncaughtException(Thread t, Throwable e) {
                 System.err.println("[uncaught] thread " + t.getName());
@@ -33,6 +33,7 @@ public final class Main {
         }
         gameLoader = loader;
         Thread.currentThread().setContextClassLoader(loader);
+        GameGuard.start(loader);
         Class<?> c;
         try {
             c = Class.forName(cls, true, loader);

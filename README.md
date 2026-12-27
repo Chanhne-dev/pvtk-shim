@@ -20,8 +20,7 @@ pvtk-shim/
 └─ scripts/
    ├─ extract-apk.ps1      APK -> data, resources, bytecode
    ├─ run-bytecode.ps1     run
-   ├─ upscale-assets.ps1   AI upscale (HD images)
-   ├─ apply-hd.ps1         replace original PNGs with HD
-   ├─ build-dist.ps1       JAR + EXE
-   └─ cleanup.ps1          cleanup
+   ├─ patch-enjarify.ps1   patch enjarify
+   └─ build-dist.ps1       JAR + EXE
+(scripts-extra/  optional scripts: AI upscale, cleanup, PVTK_1 release; git-ignored)
 ```

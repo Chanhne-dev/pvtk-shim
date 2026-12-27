@@ -8,7 +8,7 @@ import java.util.Properties;
 
 /**
  * Cai dat font co the doi luc dang chay (menu Option): he so co chu, ten font he thong hoac file font.
- * Luu o ~/.pvtk/font.properties; ghi de gia tri -Dpvtk.font / -Dpvtk.fontfile / -Dpvtk.fontscale khi da dat.
+ * Luu o ~/.pvtk2/font.properties; ghi de gia tri -Dpvtk.font / -Dpvtk.fontfile / -Dpvtk.fontscale khi da dat.
  */
 public final class FontSettings {
     private static final File FILE = new File(Config.HOME, "font.properties");

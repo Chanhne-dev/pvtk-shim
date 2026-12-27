@@ -10,13 +10,13 @@ import java.util.Properties;
 
 /**
  * Chon server game: "server chinh" (IP co dinh) hoac mot IP tuy chinh trong danh sach (them/xoa duoc).
- * Luu o ~/.pvtk/server.properties (mode, selected, list). Dat truoc bang -Dpvtk.server=host[:port] (them + chon).
+ * Luu o ~/.pvtk2/server.properties (mode, selected, list). Dat truoc bang -Dpvtk.server=host[:port] (them + chon).
  * Che do chinh: giu nguyen dia chi game tu goi. Tuy chinh: moi socket://host:port bi doi host sang host da chon;
  * port chi bi doi neu muc da chon co kem port VA game dang noi vao cong vao (30000).
  */
 public final class ServerConfig {
     /** IP server chinh, co dinh. */
-    public static final String MAIN_HOST = "123.30.142.219";
+    public static final String MAIN_HOST = "103.68.254.52";
     /** Cong vao cua server chinh. */
     public static final int MAIN_PORT = 30000;
 

@@ -8,8 +8,8 @@
 #>
 param(
   [switch]$JarOnly,
-  [int]$Width = 480,
-  [int]$Height = 720,
+  [int]$Width = 320,
+  [int]$Height = 568,
   [string]$Scale = "auto",   # so (1, 1.5) hoac "auto" = to nhat vua man hinh luc chay
   [double]$FontScale = 0,
   [string]$Font = "",          # ten font he thong cho exe/jar
@@ -17,6 +17,7 @@ param(
   [int]$FontMin = 0,           # co chu toi thieu (px)
   [int]$Render = 0,            # he so ve o do phan giai that (0 = tu dong theo -Scale)
   [string]$HdDir = "",         # (tuy chon) thu muc anh HD khac; mac dinh dung resources\hd
+  [string]$MIDlet = "",        # lop MIDlet (mac dinh doc tu resources\jad.properties)
   [string]$Version = "1.0.0",
   [switch]$Console
 )
@@ -37,8 +38,17 @@ New-Item -ItemType Directory -Force -Path $stage, $classes, $dist | Out-Null
 
 # --- 1) bien dich shim ---
 $list = Join-Path $build "sources.txt"
-Get-ChildItem (Join-Path $root "src\main\java") -Recurse -Filter *.java |
-  ForEach-Object { '"' + $_.FullName.Replace('\', '/') + '"' } | Set-Content -Path $list -Encoding ASCII
+# lop tuong thich: chi them neu classes.jar cua game thieu (vd. PVTK2 khong co CameraListener...)
+$compat = Join-Path $root "src\compat\java"
+$have = (& jar tf $gameJar) -join "`n"
+$srcFiles = @(Get-ChildItem (Join-Path $root "src\main\java") -Recurse -Filter *.java)
+if (Test-Path $compat) {
+  foreach ($f in Get-ChildItem $compat -Recurse -Filter *.java) {
+    $cls = $f.FullName.Substring($compat.Length + 1).Replace('\', '/').Replace('.java', '.class')
+    if ($have -notmatch [regex]::Escape($cls)) { $srcFiles += $f; Write-Host "Them lop tuong thich: $cls" }
+  }
+}
+$srcFiles | ForEach-Object { '"' + $_.FullName.Replace('\', '/') + '"' } | Set-Content -Path $list -Encoding ASCII
 & javac -encoding UTF-8 -nowarn --release 8 -cp $gameJar -d $classes "@$list"
 if ($LASTEXITCODE -ne 0) { Write-Host "Bien dich loi."; exit 1 }
 
@@ -58,7 +68,39 @@ if ($FontFile -ne "") {
   if ($ext -ne ".otf") { $ext = ".ttf" }
   Copy-Item $FontFile (Join-Path $fd ("game" + $ext))
 }
-# anh HD (do AI phong to bang scripts\upscale-assets.ps1): mac dinh nam trong resources\hd nen da duoc chep o tren;
+# icon ung dung: data\icon.png -> icon.png trong jar (icon cua so) + icon.ico (icon exe)
+$iconPng = Join-Path $root "data\icon.png"
+$iconIco = ""
+if (Test-Path $iconPng) {
+  Copy-Item $iconPng (Join-Path $stage "icon.png")
+  try {
+    Add-Type -AssemblyName System.Drawing
+    $img = [System.Drawing.Image]::FromFile($iconPng)
+    $sz = [Math]::Min(256, [Math]::Max($img.Width, $img.Height))
+    $bmp = New-Object System.Drawing.Bitmap($sz, $sz, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+    $g = [System.Drawing.Graphics]::FromImage($bmp)
+    $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+    $g.Clear([System.Drawing.Color]::Transparent)
+    $k = [Math]::Min($sz / $img.Width, $sz / $img.Height)
+    $w = [int]($img.Width * $k); $h = [int]($img.Height * $k)
+    $g.DrawImage($img, [int](($sz - $w) / 2), [int](($sz - $h) / 2), $w, $h)
+    $g.Dispose(); $img.Dispose()
+    $ms = New-Object System.IO.MemoryStream
+    $bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose()
+    $pngBytes = $ms.ToArray()
+    $iconIco = Join-Path $build "icon.ico"
+    $fs = [System.IO.File]::Create($iconIco); $bw = New-Object System.IO.BinaryWriter($fs)
+    $bw.Write([uint16]0); $bw.Write([uint16]1); $bw.Write([uint16]1)          # ICONDIR: 1 anh
+    $dim = if ($sz -ge 256) { 0 } else { $sz }
+    $bw.Write([byte]$dim); $bw.Write([byte]$dim); $bw.Write([byte]0); $bw.Write([byte]0)
+    $bw.Write([uint16]1); $bw.Write([uint16]32); $bw.Write([uint32]$pngBytes.Length); $bw.Write([uint32]22)
+    $bw.Write($pngBytes); $bw.Close(); $fs.Close()
+    Write-Host "Icon: data\icon.png -> icon.ico ($sz px)"
+  } catch { Write-Host "Khong tao duoc icon.ico ($_) - exe dung icon mac dinh."; $iconIco = "" }
+} else {
+  Write-Host "Khong co data\icon.png - dung icon Java mac dinh."
+}
+# anh HD (do AI phong to bang scripts-extra\upscale-assets.ps1): mac dinh nam trong resources\hd nen da duoc chep o tren;
 # neu chi dinh -HdDir khac thi chep them vao hd\ cua jar
 $hdStage = Join-Path $stage "hd"
 if ($HdDir -ne "" -and (Test-Path $HdDir) -and ((Resolve-Path $HdDir).Path -ne (Resolve-Path (Join-Path $res "hd") -ErrorAction SilentlyContinue).Path)) {
@@ -69,7 +111,7 @@ if ((Test-Path $hdStage) -and (Get-ChildItem $hdStage -Filter *.png -ErrorAction
   "hd" | Set-Content -Path (Join-Path $hdStage "hd.marker") -Encoding ASCII
   Write-Host "Dong goi anh HD: $((Get-ChildItem $hdStage -Filter *.png).Count) anh"
 } else {
-  Write-Host "Khong co anh HD (bo qua). Tao bang: .\scripts\run-bytecode.ps1 -HdDump roi .\scripts\upscale-assets.ps1"
+  Write-Host "Khong co anh HD (bo qua). Tao bang: .\scripts\run-bytecode.ps1 -HdDump roi .\scripts-extra\upscale-assets.ps1"
 }
 $mf = Join-Path $build "manifest.txt"
 @("Main-Class: com.pvtk.desktop.Main", "") | Set-Content -Path $mf -Encoding ASCII
@@ -83,15 +125,24 @@ if ($JarOnly) { exit 0 }
 $input = Join-Path $build "input"
 New-Item -ItemType Directory -Force -Path $input | Out-Null
 Copy-Item $jar $input
-$opts = @("-Dfile.encoding=UTF-8", "-Dpvtk.width=$Width", "-Dpvtk.height=$Height", "-Dpvtk.scale=$Scale")
+if ($MIDlet -eq "") {
+  $MIDlet = "com.hz.GameMIDlet"
+  $jadf = Join-Path $res "jad.properties"
+  if (Test-Path $jadf) {
+    $m = Select-String -Path $jadf -Pattern '^\s*MIDlet-Class\s*=\s*(\S+)' | Select-Object -First 1
+    if ($m) { $MIDlet = $m.Matches[0].Groups[1].Value }
+  }
+}
+$opts = @("-Dfile.encoding=UTF-8", "-Dpvtk.midlet=$MIDlet", "-Dpvtk.width=$Width", "-Dpvtk.height=$Height", "-Dpvtk.scale=$Scale")
 if ($FontScale -gt 0) { $opts += "-Dpvtk.fontscale=$FontScale" }
 if ($Render -gt 0) { $opts += "-Dpvtk.render=$Render" }
 if ($FontMin -gt 0) { $opts += "-Dpvtk.fontmin=$FontMin" }
 if ($Font -ne "") { $opts += "-Dpvtk.font=$Font" }
-$a = @("--type", "app-image", "--name", "PvtkShim", "--app-version", $Version,
+$a = @("--type", "app-image", "--name", "PvtkShim", "--description", "Phong Vân Truyền Kỳ 2", "--app-version", $Version,
   "--input", $input, "--main-jar", "pvtk.jar", "--main-class", "com.pvtk.desktop.Main",
   "--dest", $dist, "--add-modules", "java.base,java.desktop,java.logging,java.xml,java.naming,java.management,java.prefs,jdk.unsupported")
 foreach ($o in $opts) { $a += @("--java-options", $o) }
+if ($iconIco -ne "") { $a += @("--icon", $iconIco) }
 if ($Console) { $a += "--win-console" }
 & jpackage @a
 if ($LASTEXITCODE -ne 0) { Write-Host "jpackage loi (can JDK 17+ tren Windows)."; exit 1 }

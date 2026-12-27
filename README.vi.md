@@ -33,9 +33,9 @@ Chạy tất cả lệnh từ thư mục gốc `pvtk-shim`.
 | `.\scripts\extract-apk.ps1` | `-Apk` file APK · `-Old` thư mục cũ · `-Enjarify` đường dẫn · `-SkipJar` bỏ bước dex→jar · `-Force` | Trích xuất dữ liệu từ APK (`data\`, `resources\`, `bytecode\classes.jar`) |
 | `.\scripts\run-bytecode.ps1` | `-Width -Height -Scale` (số hoặc `auto`) · `-Render` · `-FontScale -FontMin -Font -FontFile` · `-HdDump -NoHd -HdDir` · `-Debug -Diag -NoVerify -Reconvert` · `-Dest -Dex -Dex2Jar -Enjarify` | Chạy game từ bytecode gốc |
 | `.\scripts\build-dist.ps1` | `-Version` · `-JarOnly` · `-Console` · `-Width -Height -Scale -Render` · `-FontScale -FontMin -Font -FontFile` · `-HdDir` | Đóng gói `dist\pvtk.jar`, `PvtkShim.exe` (kèm toàn bộ dữ liệu) |
-| `.\scripts\upscale-assets.ps1` | `-FromResources -Resources` xuất PNG · `-Model -Factor -Tool` · `-HdDir -OutDir` · `-Force` | Xuất PNG, phóng to ảnh bằng AI (Real-ESRGAN) vào `resources\hd\` |
-| `.\scripts\apply-hd.ps1` | `-Run` · `-NoBackup` · `-Resources -HdDir -Backup` | Thay PNG gốc trong `resources\` bằng bản HD (xem trước, `-Run` để thực hiện) |
-| `.\scripts\cleanup.ps1` | `-Root` · `-Run` | Liệt kê / xóa thư mục cũ (Thùng rác) |
+| `.\scripts-extra\upscale-assets.ps1` | `-FromResources -Resources` xuất PNG · `-Model -Factor -Tool` · `-HdDir -OutDir` · `-Force` | Xuất PNG, phóng to ảnh bằng AI (Real-ESRGAN) vào `resources\hd\` |
+| `.\scripts-extra\apply-hd.ps1` | `-Run` · `-NoBackup` · `-Resources -HdDir -Backup` | Thay PNG gốc trong `resources\` bằng bản HD (xem trước, `-Run` để thực hiện) |
+| `.\scripts-extra\cleanup.ps1` | `-Root` · `-Run` | Liệt kê / xóa thư mục cũ (Thùng rác) |
 
 ### Ví dụ
 ```powershell
@@ -43,17 +43,17 @@ Chạy tất cả lệnh từ thư mục gốc `pvtk-shim`.
 .\scripts\run-bytecode.ps1 -Width 480 -Height 720 -Scale auto
 .\scripts\run-bytecode.ps1 -FontFile "F:\fonts\BarlowCondensed-Medium.ttf" -FontMin 15
 .\scripts\run-bytecode.ps1 -HdDump                         # export images from the game
-.\scripts\upscale-assets.ps1 -FromResources                # export PNGs + AI upscale
-.\scripts\apply-hd.ps1 ; .\scripts\apply-hd.ps1 -Run       # preview / replace original PNGs
+.\scripts-extra\upscale-assets.ps1 -FromResources                # export PNGs + AI upscale
+.\scripts-extra\apply-hd.ps1 ; .\scripts-extra\apply-hd.ps1 -Run       # preview / replace original PNGs
 .\scripts\build-dist.ps1 -Version 1.0.0 -FontFile "F:\fonts\BarlowCondensed-Medium.ttf"
-.\scripts\cleanup.ps1 ; .\scripts\cleanup.ps1 -Run
+.\scripts-extra\cleanup.ps1 ; .\scripts-extra\cleanup.ps1 -Run
 ```
 
 ### Tham số Java (`-D`, dùng khi chạy `java` trực tiếp)
 
 | `-D` | |
 |---|---|
-| `pvtk.width` `pvtk.height` | 480 × 720 |
+| `pvtk.width` `pvtk.height` | 320 × 568 |
 | `pvtk.scale` | `1`, `1.5`, `auto` · `pvtk.fit=false` |
 | `pvtk.render` `pvtk.offrender` | 1–4 · 1–4 |
 | `pvtk.waitguard` `pvtk.runguard` `pvtk.waitsecs` | true · true · 10 |
@@ -79,7 +79,7 @@ gh release create v1.0.0 dist\pvtk.jar dist\PvtkShim-win64.zip --title "v1.0.0" 
 
 ### Menu trong game
 
-**Option → IP server** chọn server chính (123.30.142.219) hoặc IP tùy chỉnh · **Option → Edit IP...** thêm/xóa IP · **Option → Giảm/Tăng cỡ chữ**, **Font chữ...** (hoặc nút **A-/A+** trên thanh menu) · phím **F12** in trạng thái các luồng.
+**Option → IP server** chọn server chính (103.68.254.52) hoặc IP tùy chỉnh · **Option → Edit IP...** thêm/xóa IP · **Option → Giảm/Tăng cỡ chữ**, **Font chữ...** (hoặc nút **A-/A+** trên thanh menu) · phím **F12** in trạng thái các luồng.
 
 #### Phát hành (Bản 41)
-`.\scripts\build-release.ps1` tạo `release\PVTK_1\` gồm `PVTK_1.jar`, `PVTK_1-win64.zip` (exe), `PVTK_1-Setup.exe` (cần Inno Setup 6 hoặc WiX) và `SHA256.txt`; `-Tag PVTK_2` đổi nhãn, `-Apk file.apk` chép kèm APK gốc của game (bản port là Java Swing nên không có APK riêng), `-NoSetup` bỏ Setup.exe.
+`.\scripts-extra\build-release.ps1` tạo `release\PVTK_1\` gồm `PVTK_1.jar`, `PVTK_1-win64.zip` (exe), `PVTK_1-Setup.exe` (cần Inno Setup 6 hoặc WiX) và `SHA256.txt`; `-Tag PVTK_2` đổi nhãn, `-Apk file.apk` chép kèm APK gốc của game (bản port là Java Swing nên không có APK riêng), `-NoSetup` bỏ Setup.exe.

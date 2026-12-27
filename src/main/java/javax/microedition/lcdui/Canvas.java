@@ -86,6 +86,7 @@ public abstract class Canvas extends Displayable {
     }
 
     public void serviceRepaints() {
+        com.pvtk.desktop.GameGuard.checkAbort();
         paintNow();
     }
 

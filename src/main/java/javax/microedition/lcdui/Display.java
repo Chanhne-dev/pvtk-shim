@@ -30,6 +30,10 @@ public class Display {
         if (next == null) {
             return;
         }
+        if (next instanceof Form && com.pvtk.desktop.GameGuard.runGuard()
+                && com.pvtk.desktop.GameGuard.swallowRunError(next.getTitle(), ((Form) next).describe())) {
+            return;
+        }
         com.pvtk.desktop.Debug.log("setCurrent: " + next.getClass().getName());
         Displayable old = current;
         current = next;

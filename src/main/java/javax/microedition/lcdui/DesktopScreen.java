@@ -75,6 +75,36 @@ final class DesktopScreen {
         }
     }
 
+    /** Thong bao nho tu tat sau 3 giay, khong chan game. */
+    private void toast(final String msg) {
+        javax.swing.SwingUtilities.invokeLater(new Runnable() {
+            public void run() {
+                if (frame == null) {
+                    return;
+                }
+                final javax.swing.JWindow w = new javax.swing.JWindow(frame);
+                javax.swing.JLabel l = new javax.swing.JLabel(msg, javax.swing.SwingConstants.CENTER);
+                l.setFont(MENU_FONT.deriveFont(java.awt.Font.BOLD, 13f));
+                l.setForeground(java.awt.Color.WHITE);
+                l.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 16, 8, 16));
+                w.getContentPane().setBackground(new java.awt.Color(0xB00020));
+                w.getContentPane().add(l);
+                w.setFocusableWindowState(false);
+                w.pack();
+                java.awt.Point p = panel.getLocationOnScreen();
+                w.setLocation(p.x + (panel.getWidth() - w.getWidth()) / 2, p.y + 24);
+                w.setVisible(true);
+                javax.swing.Timer t = new javax.swing.Timer(3000, new java.awt.event.ActionListener() {
+                    public void actionPerformed(java.awt.event.ActionEvent e) {
+                        w.dispose();
+                    }
+                });
+                t.setRepeats(false);
+                t.start();
+            }
+        });
+    }
+
     JFrame getFrame() {
         return frame;
     }
@@ -88,21 +118,9 @@ final class DesktopScreen {
     }
 
     private void build() {
-        String title = "J2ME";
-        String n = new javax.microedition.midlet.MIDlet() {
-            protected void startApp() {
-            }
-
-            protected void pauseApp() {
-            }
-
-            protected void destroyApp(boolean u) {
-            }
-        }.getAppProperty("MIDlet-Name");
-        if (n != null) {
-            title = n + " (desktop)";
-        }
+        String title = com.pvtk.desktop.AppInfo.NAME;
         frame = new JFrame(title);
+        com.pvtk.desktop.AppInfo.apply(frame);
         panel = new ScreenPanel();
         frame.setContentPane(panel);
         frame.setJMenuBar(buildMenuBar());
@@ -169,6 +187,30 @@ final class DesktopScreen {
         option.add(bigger);
         option.add(reset);
         option.add(fontItem);
+        option.addSeparator();
+        final javax.swing.JCheckBoxMenuItem waitGuard = small(new javax.swing.JCheckBoxMenuItem(
+                "Hộp thoại \"Hãy đợi...\": báo lỗi rồi quay lại", com.pvtk.desktop.GameGuard.waitGuard()));
+        final javax.swing.JCheckBoxMenuItem runGuard = small(new javax.swing.JCheckBoxMenuItem(
+                "Lỗi \"Vận hành lỗi\": báo rồi quay lại", com.pvtk.desktop.GameGuard.runGuard()));
+        option.add(waitGuard);
+        option.add(runGuard);
+        waitGuard.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                com.pvtk.desktop.GameGuard.setWaitGuard(waitGuard.isSelected());
+                panel.requestFocusInWindow();
+            }
+        });
+        runGuard.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                com.pvtk.desktop.GameGuard.setRunGuard(runGuard.isSelected());
+                panel.requestFocusInWindow();
+            }
+        });
+        com.pvtk.desktop.GameGuard.setNotifier(new java.util.function.Consumer<String>() {
+            public void accept(String msg) {
+                toast(msg);
+            }
+        });
         ipMenu.addMenuListener(new javax.swing.event.MenuListener() {
             public void menuSelected(javax.swing.event.MenuEvent e) {
                 fillIpMenu(ipMenu);

@@ -33,9 +33,9 @@
 | `.\scripts\extract-apk.ps1` | `-Apk` APK 文件 · `-Old` 旧目录 · `-Enjarify` 路径 · `-SkipJar` 跳过 dex→jar · `-Force` | 从 APK 解包（`data\`、`resources\`、`bytecode\classes.jar`） |
 | `.\scripts\run-bytecode.ps1` | `-Width -Height -Scale`（数字或 `auto`）· `-Render` · `-FontScale -FontMin -Font -FontFile` · `-HdDump -NoHd -HdDir` · `-Debug -Diag -NoVerify -Reconvert` · `-Dest -Dex -Dex2Jar -Enjarify` | 用原始字节码运行游戏 |
 | `.\scripts\build-dist.ps1` | `-Version` · `-JarOnly` · `-Console` · `-Width -Height -Scale -Render` · `-FontScale -FontMin -Font -FontFile` · `-HdDir` | 打包 `dist\pvtk.jar` 和 `PvtkShim.exe`（内含全部数据） |
-| `.\scripts\upscale-assets.ps1` | `-FromResources -Resources` 导出 PNG · `-Model -Factor -Tool` · `-HdDir -OutDir` · `-Force` | 导出 PNG，用 AI（Real-ESRGAN）放大到 `resources\hd\` |
-| `.\scripts\apply-hd.ps1` | `-Run` · `-NoBackup` · `-Resources -HdDir -Backup` | 用 HD 版本替换 `resources\` 中的原始 PNG（预览，`-Run` 执行） |
-| `.\scripts\cleanup.ps1` | `-Root` · `-Run` | 列出/删除旧目录（回收站） |
+| `.\scripts-extra\upscale-assets.ps1` | `-FromResources -Resources` 导出 PNG · `-Model -Factor -Tool` · `-HdDir -OutDir` · `-Force` | 导出 PNG，用 AI（Real-ESRGAN）放大到 `resources\hd\` |
+| `.\scripts-extra\apply-hd.ps1` | `-Run` · `-NoBackup` · `-Resources -HdDir -Backup` | 用 HD 版本替换 `resources\` 中的原始 PNG（预览，`-Run` 执行） |
+| `.\scripts-extra\cleanup.ps1` | `-Root` · `-Run` | 列出/删除旧目录（回收站） |
 
 ### 示例
 ```powershell
@@ -43,17 +43,17 @@
 .\scripts\run-bytecode.ps1 -Width 480 -Height 720 -Scale auto
 .\scripts\run-bytecode.ps1 -FontFile "F:\fonts\BarlowCondensed-Medium.ttf" -FontMin 15
 .\scripts\run-bytecode.ps1 -HdDump                         # export images from the game
-.\scripts\upscale-assets.ps1 -FromResources                # export PNGs + AI upscale
-.\scripts\apply-hd.ps1 ; .\scripts\apply-hd.ps1 -Run       # preview / replace original PNGs
+.\scripts-extra\upscale-assets.ps1 -FromResources                # export PNGs + AI upscale
+.\scripts-extra\apply-hd.ps1 ; .\scripts-extra\apply-hd.ps1 -Run       # preview / replace original PNGs
 .\scripts\build-dist.ps1 -Version 1.0.0 -FontFile "F:\fonts\BarlowCondensed-Medium.ttf"
-.\scripts\cleanup.ps1 ; .\scripts\cleanup.ps1 -Run
+.\scripts-extra\cleanup.ps1 ; .\scripts-extra\cleanup.ps1 -Run
 ```
 
 ### Java 参数（`-D`，直接运行 `java` 时使用）
 
 | `-D` | |
 |---|---|
-| `pvtk.width` `pvtk.height` | 480 × 720 |
+| `pvtk.width` `pvtk.height` | 320 × 568 |
 | `pvtk.scale` | `1`, `1.5`, `auto` · `pvtk.fit=false` |
 | `pvtk.render` `pvtk.offrender` | 1–4 · 1–4 |
 | `pvtk.waitguard` `pvtk.runguard` `pvtk.waitsecs` | true · true · 10 |
@@ -79,7 +79,7 @@ gh release create v1.0.0 dist\pvtk.jar dist\PvtkShim-win64.zip --title "v1.0.0" 
 
 ### 游戏内菜单
 
-**Option → IP server** 选择主服务器 (123.30.142.219) 或自定义 IP · **Option → Edit IP...** 添加/删除 IP · **Option → 缩小/放大字号**、**字体...**（或菜单栏 **A-/A+** 按钮）· **F12** 打印线程状态。
+**Option → IP server** 选择主服务器 (103.68.254.52) 或自定义 IP · **Option → Edit IP...** 添加/删除 IP · **Option → 缩小/放大字号**、**字体...**（或菜单栏 **A-/A+** 按钮）· **F12** 打印线程状态。
 
 #### 发布（构建 41）
-`.\scripts\build-release.ps1` 生成 `release\PVTK_1\`，包含 `PVTK_1.jar`、`PVTK_1-win64.zip`（exe）、`PVTK_1-Setup.exe`（需 Inno Setup 6 或 WiX）和 `SHA256.txt`；`-Tag PVTK_2` 更改标签，`-Apk file.apk` 附带游戏原始 APK（移植版是 Java Swing，没有独立 APK），`-NoSetup` 跳过 Setup.exe。
+`.\scripts-extra\build-release.ps1` 生成 `release\PVTK_1\`，包含 `PVTK_1.jar`、`PVTK_1-win64.zip`（exe）、`PVTK_1-Setup.exe`（需 Inno Setup 6 或 WiX）和 `SHA256.txt`；`-Tag PVTK_2` 更改标签，`-Apk file.apk` 附带游戏原始 APK（移植版是 Java Swing，没有独立 APK），`-NoSetup` 跳过 Setup.exe。

@@ -10,7 +10,12 @@ import java.util.Enumeration;
 public class PipActivity {
     public static int displayWidth = Config.WIDTH;
     public static int displayHeight = Config.HEIGHT;
+    public static int disWidth = Config.WIDTH;
+    public static int disHeight = Config.HEIGHT;
     public static PipActivity DEFAULT_ACTIVITY = new PipActivity();
+    /** PVTK2: Activity/Context cua Android (khung rong) va SDK dang nhap/thanh toan (ham gia). */
+    public static android.app.Activity context = new android.app.Activity();
+    public com.lori.common.CMNManager cmnManager = new com.lori.common.CMNManager();
 
     /** Tra ve IPv4 noi bo (ban Android lay IP may khach). */
     public String getClientIP() {

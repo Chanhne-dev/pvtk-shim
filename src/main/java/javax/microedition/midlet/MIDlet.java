@@ -24,6 +24,12 @@ public abstract class MIDlet {
     protected abstract void destroyApp(boolean unconditional) throws MIDletStateChangeException;
 
     public final void notifyDestroyed() {
+        StringBuilder sb = new StringBuilder("Game goi notifyDestroyed() -> thoat (gStage cuoi = "
+                + com.pvtk.desktop.GameGuard.lastStage() + "). Luong goi:");
+        for (StackTraceElement e : Thread.currentThread().getStackTrace()) {
+            sb.append("\n    ").append(e);
+        }
+        com.pvtk.desktop.Debug.info(sb.toString());
         System.exit(0);
     }
 

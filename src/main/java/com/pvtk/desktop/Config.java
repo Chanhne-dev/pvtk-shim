@@ -5,8 +5,8 @@ import java.io.File;
 /** Cau hinh chung cua ban desktop. Doi bang -D tren dong lenh. */
 public final class Config {
     /** Kich thuoc man hinh logic cua game (px). */
-    public static final int WIDTH = Integer.getInteger("pvtk.width", 480);
-    public static final int HEIGHT = Integer.getInteger("pvtk.height", 720);
+    public static final int WIDTH = Integer.getInteger("pvtk.width", 320);
+    public static final int HEIGHT = Integer.getInteger("pvtk.height", 568);
     /**
      * He so phong to cua so luc mo. "auto" = to nhat co the ma van vua man hinh. Gia tri so bi gioi han de cua so
      * khong tran man hinh (tat: -Dpvtk.fit=false).
@@ -41,12 +41,12 @@ public final class Config {
     public static final boolean IMG_SMOOTH = !"false".equalsIgnoreCase(System.getProperty("pvtk.imgsmooth"));
     /** Thu muc anh HD (do AI phong to): src = anh nguon da xuat, out = anh da phong to. */
     public static final File HD_DIR = new File(System.getProperty("pvtk.hddir",
-            new File(System.getProperty("user.home"), ".pvtk" + File.separator + "hd").getPath()));
+            new File(System.getProperty("user.home"), ".pvtk2" + File.separator + "hd").getPath()));
     /** true = xuat moi anh game giai ma ra HD_DIR/src de dem di phong to. */
     public static final boolean HD_DUMP = Boolean.getBoolean("pvtk.hddump");
     /** false = khong dung anh HD (-Dpvtk.hd=false). */
     public static final boolean HD_USE = !"false".equalsIgnoreCase(System.getProperty("pvtk.hd"));
-    public static final File HOME = new File(System.getProperty("user.home"), ".pvtk");
+    public static final File HOME = new File(System.getProperty("user.home"), ".pvtk2");
     public static final File RMS_DIR = new File(HOME, "rms");
     public static final File FS_DIR = new File(HOME, "fs");
 
