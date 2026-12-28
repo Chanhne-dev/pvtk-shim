@@ -5,6 +5,7 @@
 Changelog is kept by **PVTK_2 branch commit number** (the previous commit is 22, version 1.4.0). New changes are added one line each under "Commit 23 (in progress)"; when you ask for the commit message that section becomes commit 23 and new lines start a commit 24 section. History of the `main` branch (PVTK_1, builds 11 to 41) is not part of this log.
 
 ## Commit 23 (in progress)
+- `push-github.ps1 -Release` auto-generates the Release notes (commit message + per-file SHA-256 table) and attaches `SHA256SUMS.txt`.
 
 ## Commit 22 (version 1.4.0)
 - Project-wide version change to **1.4.0** (`PVTK-2-1.4.0.*`, `-Version`, `-Dpvtk.version`, README/docs, `gh release create v1.4.0` example).

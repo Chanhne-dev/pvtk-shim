@@ -5,6 +5,7 @@
 Nhật ký theo **số commit của nhánh PVTK_2** (commit trước là 22, phiên bản 1.4.0). Thay đổi mới được ghi từng dòng dưới mục "Commit 23 (đang soạn)"; khi bạn yêu cầu viết commit thì mục này trở thành commit 23 và dòng mới bắt đầu mục commit 24. Lịch sử của nhánh `main` (PVTK_1, Bản 11 → 41) không nằm trong nhật ký này.
 
 ## Commit 23 (đang soạn)
+- `push-github.ps1 -Release` tự sinh nội dung Release (nội dung commit + bảng SHA-256 từng file) và đính kèm `SHA256SUMS.txt`.
 
 ## Commit 22 (phiên bản 1.4.0)
 - Đổi phiên bản toàn dự án sang **1.4.0** (`PVTK-2-1.4.0.*`, `-Version`, `-Dpvtk.version`, README/docs, ví dụ `gh release create v1.4.0`).

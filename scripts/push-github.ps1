@@ -1,6 +1,6 @@
 <#
   Cap nhat ban len GitHub: chuyen sang nhanh PVTK_2, kiem tra khong co file bi mat, commit, push
-  (tuy chon: gan tag va tao GitHub Release kem file build).
+  (tuy chon: gan tag va tao GitHub Release kem file build; noi dung Release tu sinh, co SHA-256 tung file + SHA256SUMS.txt).
 
   Vi du:
     powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\push-github.ps1 -MessageFile $env:TEMP\msg.txt
@@ -14,7 +14,7 @@ param(
   [string]$Branch = "PVTK_2",
   [string]$Remote = "origin",
   [string]$Tag = "",             # vd v1.4.0
-  [switch]$Release,              # tao GitHub Release (can gh: https://cli.github.com) va dinh kem dist\*.zip, *-setup.exe
+  [switch]$Release,              # tao GitHub Release (can gh: https://cli.github.com) va dinh kem dist\PVTK-2-* (jar, zip, setup.exe) + SHA256SUMS.txt
   [switch]$NoPush,
   [switch]$DryRun
 )
@@ -67,28 +67,54 @@ if ($names) {
 }
 
 # 4) tag + push
-if ($Tag -ne "") { Invoke-Git tag -f $Tag }
+if ($Tag -ne "") { Invoke-Git tag -f -m "PVTK 2 $Tag" $Tag }
 if (-not $NoPush) {
   Invoke-Git push $Remote $Branch
   if ($Tag -ne "") { Invoke-Git push -f $Remote $Tag }
   Write-Host "Da push '$Branch' len $Remote." -ForegroundColor Green
 }
 
-# 5) Release (tuy chon)
+# 5) Release (tuy chon): noi dung tu sinh = noi dung commit + bang SHA-256 cua tung file dinh kem
 if ($Release) {
   if ($Tag -eq "") { throw "-Release can di kem -Tag (vd -Tag v1.4.0)." }
   if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { throw "Can GitHub CLI (gh) de tao Release: https://cli.github.com (gh auth login)." }
-  $files = @(Get-ChildItem (Join-Path $RepoRoot "dist") -File -ErrorAction SilentlyContinue |
-    Where-Object { $_.Name -match '\.(zip|exe)$' -and $_.Name -like 'PVTK-2-*' } | ForEach-Object { $_.FullName })
-  $notes = $null
-  if ($MessageFile -ne "") {   # ghi chu Release = noi dung commit, bo cac dong trailer
-    $notes = Join-Path $env:TEMP "pvtk-release-notes.txt"
-    $lines = Get-Content -Encoding UTF8 $MessageFile | Where-Object { $_}
-    [System.IO.File]::WriteAllText($notes, (($lines -join "`n").TrimEnd() + "`n"), (New-Object System.Text.UTF8Encoding($false)))
+  $dist = Join-Path $RepoRoot "dist"
+  $files = @(Get-ChildItem $dist -File -ErrorAction SilentlyContinue |
+    Where-Object { $_.Name -match '\.(zip|exe|jar)$' -and $_.Name -like 'PVTK-2-*' })
+  if ($files.Count -eq 0) { throw "Khong co file PVTK-2-* trong dist\. Chay scripts\build-dist.ps1 -Setup truoc." }
+
+  # SHA-256 (chu thuong) cua tung file + file SHA256SUMS.txt (dinh kem de kiem tra bang sha256sum -c)
+  $sums = @()
+  foreach ($f in $files) {
+    $h = (Get-FileHash -Algorithm SHA256 -LiteralPath $f.FullName).Hash.ToLower()
+    $sums += [pscustomobject]@{ Name = $f.Name; Hash = $h; MB = [math]::Round($f.Length / 1MB, 1) }
   }
-  $ghArgs = @("release", "create", $Tag, "--target", $Branch, "--title", "PVTK 2 $Tag")
-  if ($notes) { $ghArgs += @("--notes-file", $notes) } else { $ghArgs += @("--generate-notes") }
-  & gh @ghArgs @files
+  $sumFile = Join-Path $dist "SHA256SUMS.txt"
+  [System.IO.File]::WriteAllText($sumFile, ((($sums | ForEach-Object { "$($_.Hash)  $($_.Name)" }) -join "`n") + "`n"),
+    (New-Object System.Text.UTF8Encoding($false)))
+
+  # phan mo ta: -MessageFile, neu khong co thi lay commit moi nhat; bo dong trailer
+  $raw = if ($MessageFile -ne "") { Get-Content -Encoding UTF8 $MessageFile } else { (& git log -1 --format=%B) -split "`r?`n" }
+  $body = $raw -join "`n"
+  $notes = New-Object System.Text.StringBuilder
+  [void]$notes.AppendLine($body.TrimEnd())
+  [void]$notes.AppendLine("")
+  [void]$notes.AppendLine("## Tai ve / Download")
+  [void]$notes.AppendLine("")
+  [void]$notes.AppendLine("| File | MB | SHA-256 |")
+  [void]$notes.AppendLine("|---|---:|---|")
+  foreach ($x in $sums) { [void]$notes.AppendLine("| ``$($x.Name)`` | $($x.MB) | ``$($x.Hash)`` |") }
+  [void]$notes.AppendLine("")
+  [void]$notes.AppendLine("Kiem tra / Verify (PowerShell): ``Get-FileHash -Algorithm SHA256 <file>``  -  Linux/macOS: ``sha256sum -c SHA256SUMS.txt``")
+  [void]$notes.AppendLine("")
+  [void]$notes.AppendLine("Repo khong chua code/tai nguyen cua game; can tu chuan bi APK hop le (xem README).")
+  $notesFile = Join-Path $env:TEMP "pvtk-release-notes.md"
+  [System.IO.File]::WriteAllText($notesFile, $notes.ToString(), (New-Object System.Text.UTF8Encoding($false)))
+
+  $assets = @($files | ForEach-Object { $_.FullName }) + $sumFile
+  $ghArgs = @("release", "create", $Tag, "--target", $Branch, "--title", "PVTK 2 $Tag", "--notes-file", $notesFile)
+  & gh @ghArgs @assets
   if ($LASTEXITCODE -ne 0) { throw "gh release create loi (ma $LASTEXITCODE)" }
-  Write-Host "Da tao Release $Tag ($($files.Count) file dinh kem)." -ForegroundColor Green
+  Write-Host "Da tao Release $Tag ($($assets.Count) file dinh kem, kem SHA-256)." -ForegroundColor Green
+  Write-Host "Noi dung Release: $notesFile"
 }
