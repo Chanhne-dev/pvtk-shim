@@ -19,9 +19,9 @@ The repo contains no game code or assets. The folders `data\`, `resources\`, `by
    - `-FontScale 1.1`: adjust font size (1 = original size).
    - `-NoVerify`: use if you hit a `VerifyError`.
    - `-Diag`: dump the exception table of `GameView.drawFragmentBox`.
-3. Package: `.\scripts\build-dist.ps1 -Version 1.0.0` produces `dist\PVTK-2-1.2.0.jar` (`java -jar PVTK-2-1.2.0.jar`), `dist\PVTK 2\PVTK 2.exe` and `dist\PVTK-2-1.2.0-windows.zip`. The JAR/EXE bundle ALL game code and assets and run standalone.
+3. Package: `.\scripts\build-dist.ps1 -Version 1.4.0` produces `dist\PVTK-2-1.4.0.jar` (`java -jar PVTK-2-1.4.0.jar`), `dist\PVTK 2\PVTK 2.exe` and `dist\PVTK-2-1.4.0-windows.zip`. The JAR/EXE bundle ALL game code and assets and run standalone.
 4. Release (built locally, no automatic GitHub build): commit and push `main` first, then
-   `gh release create v1.0.0 dist\PVTK-2-1.2.0.jar dist\PVTK-2-1.2.0-windows.zip --title "v1.0.0" --target main`
+   `gh release create v1.4.0 dist\PVTK-2-1.4.0.jar dist\PVTK-2-1.4.0-windows.zip --title "v1.4.0" --target PVTK_2`
    A Release contains the game's code and assets, so use `--draft`/private unless you have distribution rights.
 5. Clean old folders: `.\scripts-extra\cleanup.ps1` (dry run), then `.\scripts-extra\cleanup.ps1 -Run`.
 

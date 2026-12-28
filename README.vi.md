@@ -16,7 +16,7 @@ Chạy game Android gốc J2ME **WorldOL** trên Java desktop (Java2D/Swing). D�
 ```powershell
 .\scripts\extract-apk.ps1 -Apk "C:\duong\dan\pvtk.apk"
 .\scripts\run-bytecode.ps1 -Width 480 -Height 720 -Scale 1
-.\scripts\build-dist.ps1 -Version 1.0.0
+.\scripts\build-dist.ps1 -Version 1.4.0
 ```
 Kết quả đóng gói nằm trong `dist\` (`pvtk.jar`, `PVTK 2.exe`).
 
@@ -32,7 +32,7 @@ Chạy tất cả lệnh từ thư mục gốc `pvtk_2`.
 |---|---|---|
 | `.\scripts\extract-apk.ps1` | `-Apk` file APK · `-Old` thư mục cũ · `-Enjarify` đường dẫn · `-SkipJar` bỏ bước dex→jar · `-Force` | Trích xuất dữ liệu từ APK (`data\`, `resources\`, `bytecode\classes.jar`) |
 | `.\scripts\run-bytecode.ps1` | `-Width -Height -Scale` (số hoặc `auto`) · `-Render` · `-FontScale -FontMin -Font -FontFile` · `-HdDump -NoHd -HdDir` · `-Debug -Diag -NoVerify -Reconvert` · `-Dest -Dex -Dex2Jar -Enjarify` | Chạy game từ bytecode gốc |
-| `.\scripts\build-dist.ps1` | `-Version` · `-JarOnly` · `-Setup` · `-Console` · `-Width -Height -Scale -Render` · `-FontScale -FontMin -Font -FontFile` · `-HdDir` | Đóng gói `dist\PVTK-2-1.2.0.jar`, `PVTK 2.exe` (kèm toàn bộ dữ liệu) |
+| `.\scripts\build-dist.ps1` | `-Version` · `-JarOnly` · `-Setup` · `-Console` · `-Width -Height -Scale -Render` · `-FontScale -FontMin -Font -FontFile` · `-HdDir` | Đóng gói `dist\PVTK-2-1.4.0.jar`, `PVTK 2.exe` (kèm toàn bộ dữ liệu) |
 | `.\scripts-extra\upscale-assets.ps1` | `-FromResources -Resources` xuất PNG · `-Model -Factor -Tool` · `-HdDir -OutDir` · `-Force` | Xuất PNG, phóng to ảnh bằng AI (Real-ESRGAN) vào `resources\hd\` |
 | `.\scripts-extra\apply-hd.ps1` | `-Run` · `-NoBackup` · `-Resources -HdDir -Backup` | Thay PNG gốc trong `resources\` bằng bản HD (xem trước, `-Run` để thực hiện) |
 | `.\scripts-extra\cleanup.ps1` | `-Root` · `-Run` | Liệt kê / xóa thư mục cũ (Thùng rác) |
@@ -45,7 +45,7 @@ Chạy tất cả lệnh từ thư mục gốc `pvtk_2`.
 .\scripts\run-bytecode.ps1 -HdDump                         # export images from the game
 .\scripts-extra\upscale-assets.ps1 -FromResources                # export PNGs + AI upscale
 .\scripts-extra\apply-hd.ps1 ; .\scripts-extra\apply-hd.ps1 -Run       # preview / replace original PNGs
-.\scripts\build-dist.ps1 -Version 1.0.0 -FontFile "F:\fonts\BarlowCondensed-Medium.ttf"
+.\scripts\build-dist.ps1 -Version 1.4.0 -FontFile "F:\fonts\BarlowCondensed-Medium.ttf"
 .\scripts-extra\cleanup.ps1 ; .\scripts-extra\cleanup.ps1 -Run
 ```
 
@@ -64,7 +64,7 @@ Chạy tất cả lệnh từ thư mục gốc `pvtk_2`.
 | `pvtk.loader` `pvtk.dedup` `pvtk.debug` | `false` / `true` |
 
 ```powershell
-java -Dpvtk.width=480 -Dpvtk.height=720 -Dpvtk.scale=auto -jar dist\PVTK-2-1.2.0.jar
+java -Dpvtk.width=480 -Dpvtk.height=720 -Dpvtk.scale=auto -jar dist\PVTK-2-1.4.0.jar
 ```
 
 ### Git và Release
@@ -74,7 +74,7 @@ git commit -m "message"
 git branch -M main
 git remote add origin https://github.com/Chanhne-dev/pvtk_2.git
 git push -u origin main
-gh release create v1.0.0 dist\PVTK-2-1.2.0.jar dist\PVTK-2-1.2.0-windows.zip --title "v1.0.0" --notes "Shim JAR + EXE" --target main
+gh release create v1.4.0 dist\PVTK-2-1.4.0.jar dist\PVTK-2-1.4.0-windows.zip --title "v1.4.0" --notes "Shim JAR + EXE" --target PVTK_2
 ```
 
 ### Menu trong game

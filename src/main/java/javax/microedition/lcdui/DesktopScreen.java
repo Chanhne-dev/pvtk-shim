@@ -174,26 +174,67 @@ final class DesktopScreen {
     private javax.swing.JMenuBar buildMenuBar() {
         final javax.swing.JMenu option = small(new javax.swing.JMenu("Option"));
         option.setMargin(new java.awt.Insets(0, 3, 0, 3));
-        final javax.swing.JMenu ipMenu = small(new javax.swing.JMenu("IP server"));
-        javax.swing.JMenuItem edit = small(new javax.swing.JMenuItem("Edit IP..."));
-        javax.swing.JMenuItem smaller = small(new javax.swing.JMenuItem("Giảm cỡ chữ (A-)"));
+        final javax.swing.JMenu view = small(new javax.swing.JMenu("View"));
+        view.setMargin(new java.awt.Insets(0, 3, 0, 3));
+        // Option > IP (IP chinh / cac IP them / Edit ip...)
+        final javax.swing.JMenu ipMenu = small(new javax.swing.JMenu("IP"));
+        // Option > Advanced (cac nut them)
+        javax.swing.JMenu adv = small(new javax.swing.JMenu("Advanced"));
+        javax.swing.JMenuItem infoItem = small(new javax.swing.JMenuItem("Info..."));
+        // View: chu
         javax.swing.JMenuItem bigger = small(new javax.swing.JMenuItem("Tăng cỡ chữ (A+)"));
-        javax.swing.JMenuItem reset = small(new javax.swing.JMenuItem("Cỡ chữ mặc định"));
+        javax.swing.JMenuItem smaller = small(new javax.swing.JMenuItem("Giảm cỡ chữ (A-)"));
         javax.swing.JMenuItem fontItem = small(new javax.swing.JMenuItem("Font chữ..."));
+        javax.swing.JMenuItem reset = small(new javax.swing.JMenuItem("Cỡ chữ mặc định"));
         option.add(ipMenu);
-        option.add(edit);
-        option.addSeparator();
-        option.add(smaller);
-        option.add(bigger);
-        option.add(reset);
-        option.add(fontItem);
-        option.addSeparator();
+        option.add(adv);
+        option.add(infoItem);
+        view.add(bigger);
+        view.add(smaller);
+        view.add(fontItem);
+        view.addSeparator();
+        view.add(reset);
         final javax.swing.JCheckBoxMenuItem waitGuard = small(new javax.swing.JCheckBoxMenuItem(
                 "Hộp thoại \"Hãy đợi...\": báo lỗi rồi quay lại", com.pvtk.desktop.GameGuard.waitGuard()));
         final javax.swing.JCheckBoxMenuItem runGuard = small(new javax.swing.JCheckBoxMenuItem(
                 "Lỗi \"Vận hành lỗi\": báo rồi quay lại", com.pvtk.desktop.GameGuard.runGuard()));
-        option.add(waitGuard);
-        option.add(runGuard);
+        adv.add(waitGuard);
+        adv.add(runGuard);
+        adv.addSeparator();
+        javax.swing.JMenuItem threads = small(new javax.swing.JMenuItem("In trạng thái các luồng (F12)"));
+        javax.swing.JMenuItem probe = small(new javax.swing.JMenuItem("Thăm dò giao diện (F11)"));
+        javax.swing.JMenuItem dataDir = small(new javax.swing.JMenuItem("Mở thư mục dữ liệu (userdata)"));
+        adv.add(threads);
+        adv.add(probe);
+        adv.add(dataDir);
+        threads.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                com.pvtk.desktop.Debug.dumpThreads();
+                panel.requestFocusInWindow();
+            }
+        });
+        probe.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                com.pvtk.desktop.UiProbe.dump("Menu");
+                panel.requestFocusInWindow();
+            }
+        });
+        dataDir.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                try {
+                    java.awt.Desktop.getDesktop().open(com.pvtk.desktop.Config.HOME);
+                } catch (Exception ex) {
+                    toast("Không mở được: " + com.pvtk.desktop.Config.HOME);
+                }
+                panel.requestFocusInWindow();
+            }
+        });
+        infoItem.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                showInfoDialog();
+                panel.requestFocusInWindow();
+            }
+        });
         waitGuard.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent e) {
                 com.pvtk.desktop.GameGuard.setWaitGuard(waitGuard.isSelected());
@@ -223,12 +264,6 @@ final class DesktopScreen {
             }
         });
         fillIpMenu(ipMenu);
-        edit.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent e) {
-                showEditIpDialog();
-                panel.requestFocusInWindow();
-            }
-        });
         final javax.swing.JLabel pct = small(new javax.swing.JLabel(
                 Math.round(com.pvtk.desktop.FontSettings.multiplier() * 100) + "%"));
         pct.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 2, 0, 2));
@@ -263,6 +298,7 @@ final class DesktopScreen {
         javax.swing.JMenuBar bar = new javax.swing.JMenuBar();
         bar.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 0));
         bar.add(option);
+        bar.add(view);
         bar.add(javax.swing.Box.createHorizontalStrut(6));
         bar.add(minus);
         bar.add(pct);
@@ -365,9 +401,115 @@ final class DesktopScreen {
         ipMenu.removeAll();
         javax.swing.ButtonGroup group = new javax.swing.ButtonGroup();
         String sel = com.pvtk.desktop.ServerConfig.selectedText();
-        addIpItem(ipMenu, group, "Server chính (" + com.pvtk.desktop.ServerConfig.MAIN_HOST + ")", null, sel.length() == 0);
+        addIpItem(ipMenu, group, "IP chính (" + com.pvtk.desktop.ServerConfig.MAIN_HOST + ")", null, sel.length() == 0);
         for (String ip : com.pvtk.desktop.ServerConfig.list()) {
             addIpItem(ipMenu, group, ip, ip, ip.equals(sel));
+        }
+        ipMenu.addSeparator();
+        javax.swing.JMenuItem edit = small(new javax.swing.JMenuItem("Edit ip..."));
+        edit.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                showEditIpDialog();
+                panel.requestFocusInWindow();
+            }
+        });
+        ipMenu.add(edit);
+    }
+
+    /** Info: phien ban, link GitHub, kiem tra ban moi theo tag Release tren GitHub. */
+    private void showInfoDialog() {
+        final javax.swing.JDialog d = new javax.swing.JDialog(frame, "Info", true);
+        javax.swing.JPanel p = new javax.swing.JPanel(new java.awt.GridLayout(0, 1, 0, 4));
+        p.setBorder(javax.swing.BorderFactory.createEmptyBorder(12, 14, 6, 14));
+        p.add(new javax.swing.JLabel(com.pvtk.desktop.AppInfo.NAME));
+        p.add(new javax.swing.JLabel("Phiên bản: " + com.pvtk.desktop.AppInfo.VERSION));
+        final String repo = com.pvtk.desktop.AppInfo.REPO_URL;
+        javax.swing.JButton link = new javax.swing.JButton("<html><u>" + repo + "</u></html>");
+        link.setBorderPainted(false);
+        link.setContentAreaFilled(false);
+        link.setFocusPainted(false);
+        link.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        link.setForeground(new java.awt.Color(0x1A, 0x4F, 0xB0));
+        link.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
+        link.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                openUrl(repo);
+            }
+        });
+        p.add(link);
+        final javax.swing.JLabel status = new javax.swing.JLabel("Chưa kiểm tra cập nhật.");
+        p.add(status);
+        final javax.swing.JButton check = new javax.swing.JButton("Kiểm tra cập nhật");
+        final javax.swing.JButton get = new javax.swing.JButton("Tải bản mới");
+        get.setVisible(false);
+        javax.swing.JButton close = new javax.swing.JButton("Đóng");
+        final String[] relUrl = new String[1];
+        check.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                check.setEnabled(false);
+                status.setText("Đang kiểm tra tag Release trên GitHub...");
+                new Thread(new Runnable() {
+                    public void run() {
+                        String msg;
+                        String url = null;
+                        try {
+                            String[] r = com.pvtk.desktop.UpdateCheck.latest();
+                            if (r == null) {
+                                msg = "Chưa có Release/tag nào trên GitHub.";
+                            } else if (com.pvtk.desktop.UpdateCheck.isNewer(r[0], com.pvtk.desktop.AppInfo.VERSION)) {
+                                msg = "Có bản mới: " + r[0] + " (đang dùng " + com.pvtk.desktop.AppInfo.VERSION + ")";
+                                url = r[1];
+                            } else {
+                                msg = "Đang dùng bản mới nhất (" + com.pvtk.desktop.AppInfo.VERSION + ", tag mới nhất "
+                                        + r[0] + ").";
+                            }
+                        } catch (Exception ex) {
+                            msg = "Không kiểm tra được: " + ex.getMessage();
+                        }
+                        final String m = msg;
+                        final String u = url;
+                        javax.swing.SwingUtilities.invokeLater(new Runnable() {
+                            public void run() {
+                                status.setText(m);
+                                relUrl[0] = u;
+                                get.setVisible(u != null);
+                                check.setEnabled(true);
+                                d.pack();
+                            }
+                        });
+                    }
+                }, "update-check").start();
+            }
+        });
+        get.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                if (relUrl[0] != null) {
+                    openUrl(relUrl[0]);
+                }
+            }
+        });
+        close.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                d.dispose();
+            }
+        });
+        javax.swing.JPanel btn = new javax.swing.JPanel();
+        btn.add(check);
+        btn.add(get);
+        btn.add(close);
+        d.getContentPane().add(p, java.awt.BorderLayout.CENTER);
+        d.getContentPane().add(btn, java.awt.BorderLayout.SOUTH);
+        d.pack();
+        d.setSize(Math.max(d.getWidth(), 420), d.getHeight());
+        d.setLocationRelativeTo(frame);
+        d.setVisible(true);
+    }
+
+    private void openUrl(String url) {
+        try {
+            java.awt.Desktop.getDesktop().browse(new java.net.URI(url));
+        } catch (Exception ex) {
+            toast("Không mở được trình duyệt: " + url);
         }
     }
 

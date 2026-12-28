@@ -1,0 +1,9 @@
+PVTK 2 v1.4.0: dang nhap tai khoan that, menu Option/View, script day GitHub
+
+- Dang nhap tai khoan CMN that: CmnAuth.login goi API cua SDK goc (config.html -> POST URL_Login, mat khau MD5, chu ky HMAC-SHA256), hien "Loi <ma>: <nguyen nhan>", tu luu token; khoa SDK doc tu userdata\sdk.properties (scripts\extract-sdk-keys.py tao tu APK), khong nam trong ma nguon.
+- Menu: Option (IP chinh / IP them / Edit ip..., Advanced, Info voi phien ban + link GitHub + kiem tra cap nhat theo tag Release); View (tang/giam co chu, font chu).
+- Du lieu game luon o <du an>\userdata khi chay script, cung thu muc exe/jar khi dong goi; run-bytecode.ps1 truyen -Dpvtk.home.
+- Ghi log URL khi game goi platformRequest (nut "Update" khi server bao ban moi).
+- Them scripts\push-github.ps1: chuyen nhanh PVTK_2, chan file bi mat, commit, push, tuy chon -Tag/-Release.
+- Dong goi: PVTK-2-1.4.0.jar / PVTK 2.exe / -windows.zip / -setup.exe (Inno Setup); bo ten PvtkShim; doi toan bo phien ban sang 1.4.0.
+- Nhat ky CHANGELOG ghi theo so commit (vi/en/zh).

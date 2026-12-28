@@ -1,7 +1,7 @@
 <#
   Dong goi TOAN BO (shim + code game + tai nguyen) thanh 1 JAR va 1 EXE chay doc lap.
-    .\scripts\build-dist.ps1                    # -> dist\PVTK-2-1.2.0.jar, dist\PVTK 2\PVTK 2.exe, dist\PVTK-2-1.2.0-windows.zip
-    .\scripts\build-dist.ps1 -Setup             # them dist\PVTK-2-1.2.0-setup.exe (can Inno Setup 6, hoac WiX 3)
+    .\scripts\build-dist.ps1                    # -> dist\PVTK-2-1.4.0.jar, dist\PVTK 2\PVTK 2.exe, dist\PVTK-2-1.4.0-windows.zip
+    .\scripts\build-dist.ps1 -Setup             # them dist\PVTK-2-1.4.0-setup.exe (can Inno Setup 6, hoac WiX 3)
     .\scripts\build-dist.ps1 -JarOnly           # chi tao jar
   Tuy chon: -Width -Height -Scale -FontScale (tham so mac dinh cua exe), -Console (hien cua so log).
   Dieu kien: da chay  .\scripts\extract-apk.ps1 -Apk <pvtk.apk>  (tao resources\ va bytecode\classes.jar). JDK 17+.
@@ -9,6 +9,7 @@
 #>
 param(
   [switch]$JarOnly,
+  [string]$Iscc = "",          # duong dan ISCC.exe cua Inno Setup (tu tim neu bo trong)
   [switch]$Setup,              # tao them file cai dat PVTK-2-<ver>-setup.exe
   [int]$Width = 320,
   [int]$Height = 568,
@@ -20,7 +21,7 @@ param(
   [int]$Render = 0,            # he so ve o do phan giai that (0 = tu dong theo -Scale)
   [string]$HdDir = "",         # (tuy chon) thu muc anh HD khac; mac dinh dung resources\hd
   [string]$MIDlet = "",        # lop MIDlet (mac dinh doc tu resources\jad.properties)
-  [string]$Version = "1.2.0",
+  [string]$Version = "1.4.0",
   [switch]$Console
 )
 $ErrorActionPreference = "Stop"
@@ -139,7 +140,7 @@ if ($MIDlet -eq "") {
     if ($m) { $MIDlet = $m.Matches[0].Groups[1].Value }
   }
 }
-$opts = @("-Dfile.encoding=UTF-8", "-Dpvtk.midlet=$MIDlet", "-Dpvtk.width=$Width", "-Dpvtk.height=$Height", "-Dpvtk.scale=$Scale")
+$opts = @("-Dfile.encoding=UTF-8", "-Dpvtk.version=$Version", "-Dpvtk.midlet=$MIDlet", "-Dpvtk.width=$Width", "-Dpvtk.height=$Height", "-Dpvtk.scale=$Scale")
 if ($FontScale -gt 0) { $opts += "-Dpvtk.fontscale=$FontScale" }
 if ($Render -gt 0) { $opts += "-Dpvtk.render=$Render" }
 if ($FontMin -gt 0) { $opts += "-Dpvtk.fontmin=$FontMin" }
@@ -176,12 +177,30 @@ Write-Host $msg
 if ($Setup) {
   $out = $dist
   $setupBase = "$Base-setup"
-  $iscc = Get-Command iscc -ErrorAction SilentlyContinue
-  if (-not $iscc) {
-    foreach ($p in "$env:ProgramFiles\Inno Setup 6\ISCC.exe", "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe") {
-      if (Test-Path $p) { $iscc = Get-Item $p; break }
+  $isccExe = ""
+  if ($Iscc -ne "" -and (Test-Path $Iscc)) { $isccExe = (Resolve-Path $Iscc).Path }
+  if ($isccExe -eq "") {
+    $c = Get-Command iscc -ErrorAction SilentlyContinue
+    if ($c) { $isccExe = $c.Source }
+  }
+  if ($isccExe -eq "") {
+    # tim trong Program Files / AppData (moi phien ban "Inno Setup*") roi toi registry
+    $roots = @($env:ProgramFiles, ${env:ProgramFiles(x86)}, "$env:LOCALAPPDATA\Programs") | Where-Object { $_ -and (Test-Path $_) }
+    foreach ($r in $roots) {
+      $f = Get-ChildItem -Path $r -Directory -Filter "Inno Setup*" -ErrorAction SilentlyContinue | Sort-Object Name -Descending |
+        ForEach-Object { Join-Path $_.FullName "ISCC.exe" } | Where-Object { Test-Path $_ } | Select-Object -First 1
+      if ($f) { $isccExe = $f; break }
     }
   }
+  if ($isccExe -eq "") {
+    foreach ($k in "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall", "HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall", "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall") {
+      $e = Get-ChildItem $k -ErrorAction SilentlyContinue | ForEach-Object { Get-ItemProperty $_.PSPath } |
+        Where-Object { $_.DisplayName -like "Inno Setup*" -and $_.InstallLocation } | Select-Object -First 1
+      if ($e) { $f = Join-Path $e.InstallLocation "ISCC.exe"; if (Test-Path $f) { $isccExe = $f; break } }
+    }
+  }
+  if ($isccExe -ne "") { Write-Host "Inno Setup: $isccExe" }
+  $iscc = if ($isccExe -ne "") { Get-Item $isccExe } else { $null }
   if ($iscc) {
     $iss = Join-Path $build "setup.iss"
     $iconLine = if ($iconIco -ne "") { "SetupIconFile=$iconIco" } else { "" }
@@ -193,12 +212,14 @@ AppVersion=$Version
 AppPublisher=$AppName
 DefaultDirName={autopf}\$AppName
 DefaultGroupName=$AppName
+PrivilegesRequired=lowest
+PrivilegesRequiredOverridesAllowed=dialog
 OutputDir=$out
 OutputBaseFilename=$setupBase
 Compression=lzma2
 SolidCompression=yes
-ArchitecturesAllowed=x64
-ArchitecturesInstallIn64BitMode=x64
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
 UninstallDisplayIcon={app}\$AppName.exe
 $iconLine
 [Tasks]
@@ -211,13 +232,13 @@ Name: "{autodesktop}\$AppName"; Filename: "{app}\$AppName.exe"; Tasks: desktopic
 [Run]
 Filename: "{app}\$AppName.exe"; Description: "Chay $AppName"; Flags: nowait postinstall skipifsilent
 "@ | Set-Content -Path $iss -Encoding UTF8
-    & $iscc.Source $iss
+    & $isccExe $iss
     if ($LASTEXITCODE -ne 0) { Write-Host "Inno Setup loi."; exit 1 }
     Write-Host "Da tao $out\$setupBase.exe"
   } elseif (Get-Command candle -ErrorAction SilentlyContinue) {
     & jpackage --type exe --app-image $appDir --name "$AppName Setup" --app-version $Version --dest $out --win-menu --win-shortcut --win-dir-chooser
     if ($LASTEXITCODE -ne 0) { Write-Host "jpackage --type exe loi."; exit 1 }
   } else {
-    Write-Host "KHONG tao duoc Setup.exe: chua cai Inno Setup 6 (https://jrsoftware.org/isdl.php) hoac WiX 3. Cai Inno Setup roi chay lai: .\scripts\build-dist.ps1 -Setup"
+    Write-Host "KHONG tao duoc Setup.exe: khong tim thay ISCC.exe cua Inno Setup (https://jrsoftware.org/isdl.php) hoac WiX 3. Neu da cai, chi duong dan: .\scripts\build-dist.ps1 -Setup -Iscc C:\duong\dan\ISCC.exe"
   }
 }

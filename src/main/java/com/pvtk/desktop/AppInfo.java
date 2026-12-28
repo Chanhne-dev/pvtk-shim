@@ -11,6 +11,12 @@ public final class AppInfo {
     /** Tên hiển thị trên thanh tiêu đề. Đổi bằng -Dpvtk.title=... */
     public static final String NAME = System.getProperty("pvtk.title", "Phong Vân Truyền Kỳ 2");
 
+    /** Phiên bản hiển thị ở Option > Info. Đổi bằng -Dpvtk.version=... (build-dist.ps1 truyền sẵn). */
+    public static final String VERSION = System.getProperty("pvtk.version", "1.4.0");
+    /** Trang GitHub của dự án (Info + kiểm tra cập nhật theo tag Release). Đổi bằng -Dpvtk.repo=owner/repo. */
+    public static final String REPO = System.getProperty("pvtk.repo", "Chanhne-dev/pvtk-shim");
+    public static final String REPO_URL = "https://github.com/" + REPO;
+
     private static Image icon;
     private static boolean loaded;
 

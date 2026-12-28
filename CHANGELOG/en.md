@@ -2,82 +2,38 @@
 
 [Tiếng Việt](vi.md) | [中文](zh.md) | [README](../README.en.md)
 
-Versions use internal build numbers (11 to 62).
+Changelog is kept by **PVTK_2 branch commit number** (the previous commit is 22, version 1.4.0). New changes are added one line each under "Commit 23 (in progress)"; when you ask for the commit message that section becomes commit 23 and new lines start a commit 24 section. History of the `main` branch (PVTK_1, builds 11 to 41) is not part of this log.
 
-## Latest
-- Build 62: build artifacts are now named **PVTK 2** version 1.2.0 (`dist\PVTK-2-1.2.0.jar`, `dist\PVTK 2\PVTK 2.exe`, `dist\PVTK-2-1.2.0-windows.zip`); the "PvtkShim"/"pvtk-shim" name is gone from the project. `build-dist.ps1 -Setup` also builds `PVTK-2-1.2.0-setup.exe` (Inno Setup 6, or WiX 3). Zipping retries up to 8 times when Windows/antivirus holds a file (the `jrt-fs.jar ... being used by another process` error).
-- Build 61: fixes the freeze after entering the server (`NoClassDefFoundError: org/json/JSONException` in `GameWorld.doGetIsOpen`): Android ships `org.json`, desktop JDKs do not, so a compact `org.json` (JSONObject/JSONArray/JSONException) was added under `src/compat`, compiled only when the game's `classes.jar` lacks it.
-- Build 60: added `run-bytecode.ps1 -DeviceId <id>` (`-Dpvtk.deviceid`) to send the device ID of the phone the token came from; default stays machine-generated.
-- Build 59: the game window and login dialog are titled **Phong Vân Truyền Kỳ 2** and use `data\icon.png` as icon (looked up via `-Dpvtk.icon`, `icon.png` inside the jar, `data\icon.png`); `build-dist.ps1` bundles it in the jar and builds `icon.ico` for the exe. Optional scripts (`cleanup`, `build-release`, `upscale-assets`, `apply-hd`) moved to `scripts-extra\`, which is git-ignored.
-- Build 58: fixes the empty login menu and many missing sprites/animations: PVTK2 reads resources through `PipActivity.getClassLoader().getResourceAsStream("assets/...")`, while the script puts the `assets` contents directly into `resources\`. `GameLoader` now also loads `PipActivity` and retries the path without the `assets/` prefix.
-- Build 57: diagnostics for the empty login menu: logs `THIEU TAI NGUYEN: <path>` when the game reads a missing resource; new `run-bytecode.ps1 -ExLog` writes every exception (including ones the game swallows) to `bytecode\exceptions.log`.
-- Build 56: default game frame 320×568 (9:16 like the Android build; the old 480×720 left black bars around the 320 px background), `run-bytecode` defaults to `-Scale 1.5`. A pasted token is stripped of whitespace/newlines and rejected with `E_BAD_TOKEN` if over 1000 chars; after accepting a token a notice says to press the game's Login button again (the game only checks the token on the next press).
-- Build 55: login popup is now **Account + Password** only (Facebook/Google removed); failures show `Error <code>: <cause>` (E_EMPTY_USER, E_EMPTY_PASS, E_NO_API, E_EMPTY_TOKEN, E_BAD_TOKEN). The **Paste access token** link still works. The SDK auth API (HTTPS to id.cmn.vn / apisdk.cmn.vn) is unknown, so the Login button returns `E_NO_API` (class `CmnAuth`, to be written once the API is known).
-- Build 54: the PVTK2 main server is `103.68.254.52` (game port 30000, HTTP login 8079; test server `123.30.133.164`), replacing the PVTK1 IP (`123.30.142.219`) in Option → IP server. Main mode still keeps the address the game itself uses.
-- Build 53: SDK-style login dialog (Account / Facebook / Google) when the game calls `CMNManager.Login`; the desktop build cannot reach the auth server, so you paste an access token (taken from the Android build), saved in `~/.pvtk2/login.properties` or preset with `-Dpvtk.token=...`. `getToken()`/`isLogin()` now return real results; Logout/Switch account clear the token. Payment shows "Tính năng chưa khả dụng".
-- Build 52: the user data folder changes from `~/.pvtk` to `~/.pvtk2` (`C:\Users\<name>\.pvtk2`): RMS, fs, font/server/guard.properties, screenshots, badimg, crash.log, hd. Old data in `.pvtk` is not migrated; rename the folder to keep it.
-- Build 51: fixes the game quitting on its own: the game's `Tool.isEmulator()` sees `java.applet.Applet` (present on desktop JDKs), treats the host as an emulator and exits (stage 99). `GameLoader` now hides that class from the game.
-- Build 50: deeper diagnostics: samples the game thread stack every 1 ms and prints pending `Control` objects to find what pushes stage 2 to 99.
-- Build 49: diagnostics for the game quitting on its own: logs every `GameCanvas.gStage` change (99 = game quits itself) and prints the call stack when the game calls `notifyDestroyed()`.
-- Build 48: `extract-apk.ps1` now extracts the images inside `assets\` recursively (before, the `ani`, `common`, `logo`... folders came out empty) and uses the original APK in place; no more `data\pvtk.apk` copy; without `-Apk` it uses the first `.apk` in `data\`.
-- Build 47: `extract-apk.ps1` warns when the APK has no game images (0 .png files) and lists the APK's top-level folders; `.gitignore` adds `release/`, `*.apks`, `*.xapk`, `*.aab`, `*.obb`, `*.so`, `.pvtk/`, `run.log`, `crash.log`.
-- Build 46: support for PVTK2's new classes: empty `android.content.Context`/`android.app.Activity`, `PipActivity.context/cmnManager/disWidth/disHeight`, and a fake `CMNManager` (the Android login/payment SDK is not supported, calls are only logged).
-- Build 45: patches enjarify (`scripts\patch-enjarify.ps1`, run automatically by `extract-apk.ps1`): `const-class` of primitive types (emitted by D8 for `new byte[h][w]`) becomes `getstatic Wrapper.TYPE`, fixing the 36 failing PVTK2 classes (`Escort`, `Model`, `GameMap`...). Prints only failing class names instead of full tracebacks.
-- Build 44: `extract-apk.ps1` supports multi-dex APKs (`classes2.dex`...: PVTK2 keeps the game in secondary dex files); fixes the `resources\` cleanup that was skipped because the `|` sat inside a comment.
-- Build 43: the MIDlet class is read from `resources\jad.properties` (`-MIDlet` overrides); lists the MIDlet classes found in `classes.jar` on mismatch; exe/jar accept `-Dpvtk.midlet`.
-- Build 42: fixes the compile error for APKs without `CameraListener/GameListener/GooglePayListener` (PVTK2): compat classes in `src\compat\java`, added by the scripts only when `classes.jar` lacks them.
-- Build 41: `scripts\build-release.ps1` creates a labeled release set (default `PVTK_1`): jar, exe (zip), Setup.exe, SHA256.
-- Build 40: two new **Option** items (ON by default): a "Hãy đợi..." wait that lasts over 10 s shows "Tính năng chưa khả dụng" and stops waiting; the "Vận hành lỗi" form is blocked, shows "Tính năng chưa khả dụng" and keeps the previous screen. Saved in `~/.pvtk/guard.properties`.
-- Build 39: more compact Option menu (11px font); **A-/A+** buttons on the menu bar plus Smaller/Larger/Default font size items; **Option → Font...** picks a system font or a .ttf/.otf file at runtime (saved in `~/.pvtk/font.properties`).
-- Build 38: fixed blurry/blocky graphics: the game's large scene buffer is drawn at high resolution (`pvtk.offrender`) and then scaled down to the screen, and zooming uses smooth interpolation instead of nearest-neighbor. README lists all commands.
-- Build 37: `scripts\apply-hd.ps1` replaces the original PNGs in `resources\` with the HD versions (preview, `-Run` to apply, automatic backup). The shim recognizes HD PNGs through a marker chunk and keeps the old logical size (new `HdApply`, `HdMark`).
-- Build 36: upscaled HD images are stored in `resources\hd\` (previously `%USERPROFILE%\.pvtk\hd\out`); old images are imported automatically, `extract-apk.ps1` keeps `hd\`, `build-dist.ps1` bundles it with the other assets.
-- Build 35: folder reorganization: `CHANGELOG/` holds the changelogs, `scripts/` holds the `.ps1` files (run from the repo root: `.\scripts\run-bytecode.ps1`).
-- Build 34: the window is clamped to fit the screen (no overflow with `-Scale 1.5`); `-Scale auto` picks the largest size that fits.
-- Build 33: HD images are downscaled with a high-quality filter (area averaging, premultiplied alpha) instead of a direct shrink that caused jaggies and dark fringes.
-- Build 32: characters missing from a custom font fall back to a system font (no more boxes in "Máy chủ"); added `-FontMin` (minimum text size).
-- Build 31: change the font for the whole game: `-Font <name>` or `-FontFile <ttf/otf>`; `scripts\build-dist.ps1 -FontFile` bundles the font into the exe/jar.
-- Build 30: `scripts\upscale-assets.ps1 -FromResources` exports every `.png` under `resources\` for AI upscaling without playing (new `HdExport`).
-- Build 29: defaults are now 480x720, `-Scale 1` (previously 480x320, Scale 2, which hid some buttons).
-- Build 28: server selection moved into the **Option** menu (hidden by default): *Option → IP server* to choose, *Option → Edit IP...* to add/delete custom IPs.
-- Build 27: true-resolution rendering (`-Render`, defaults from `-Scale`): sharp vector text and smooth shapes. AI HD images/icons: `-HdDump` exports images, `scripts\upscale-assets.ps1` upscales them with Real-ESRGAN, the game and `scripts\build-dist.ps1` use/bundle HD images automatically (`-NoHd` to disable).
-- Build 26: server bar at the top of the window: Main server (fixed 123.30.142.219) or a custom IP (`IP` or `IP:port`). Saved in `~/.pvtk/server.properties`, presettable with `-Dpvtk.server`. Applies to new connections only.
-- Docs split: a separate `README`, `docs/` file and changelog for each language.
-- Packaging: `scripts\build-dist.ps1` builds `pvtk.jar` and `PVTK 2.exe` with all game code and assets bundled. `Main` writes `%USERPROFILE%\.pvtk\crash.log` and shows a dialog when data is missing.
-- `scripts\extract-apk.ps1`: extracts `data\`, `resources\`, `bytecode\classes.jar` from the APK (replaces `setup.ps1`).
-- `data\`, `resources\`, `bytecode\`, `tools\` are empty with notes only. `.gitignore` excludes game assets.
-- No automatic GitHub build: the workflow was removed; build locally, then `gh release create`.
-- `scripts\cleanup.ps1`: dry run, `-Run` sends to the Recycle Bin. Removed `apply.ps1`, `build-run.ps1`, `fix-jadx.ps1`, `fix-worker.ps1`, `pom.xml`.
-- VS Code: `.vscode/settings.json` adds `bytecode/classes.jar` to `referencedLibraries`, fixing the unresolved `GameListener`, `GooglePayListener`, `CameraListener` errors.
+## Commit 23 (in progress)
 
-## Build 19
-- Smaller automatic font scale (`base^0.6`); added `-FontScale`.
+## Commit 22 (version 1.4.0)
+- Project-wide version change to **1.4.0** (`PVTK-2-1.4.0.*`, `-Version`, `-Dpvtk.version`, README/docs, `gh release create v1.4.0` example).
+- Real account login: `CmnAuth.login` calls the original SDK API (fetch `config.html`, then POST `URL_Login`; MD5 password, HMAC-SHA256 signature); failures show `Lỗi <code>: <cause>` (server `e`/`m`, `E_NET`, `HTTP…`), token saved to `login.properties`; request/response logging (token masked). SDK keys are read from `userdata\sdk.properties`, generated by `python scripts\extract-sdk-keys.py data\<apk>` (not in the source).
+- Packaging: `build-dist.ps1` builds `PVTK-2-1.4.0.jar`, `PVTK 2\PVTK 2.exe`, `PVTK-2-1.4.0-windows.zip` (zipping retries up to 8 times when Windows/antivirus locks `jrt-fs.jar`).
+- `build-dist.ps1 -Setup` builds `PVTK-2-1.4.0-setup.exe` with Inno Setup (finds `ISCC.exe` in PATH/Program Files/AppData/registry, `-Iscc` for a path; Inno Setup 7 supported, `x64compatible`) or WiX; per-user install by default (`PrivilegesRequired=lowest`).
+- The "PvtkShim"/"pvtk-shim" name is gone from the project (scripts, README, docs, error dialog); README points to `pvtk_2`.
+- Player data (token, RMS, settings, screenshots, logs) is kept in `userdata` next to the exe/jar; `-Dpvtk.home` overrides it; running from source or a read-only folder uses `~/.pvtk2`; `userdata/` added to `.gitignore`.
+- Changelog is now kept by commit number; new changes are one line each under the section in progress.
+- `run-bytecode.ps1` always keeps game data (token, `sdk.properties`, RMS, settings, HD images) in `<project folder>\userdata`, not `~/.pvtk2`; `extract-sdk-keys.py` writes there by default.
+- Log the URL when the game calls `platformRequest` (the "Update" button when the server reports a new version) to show which address the server sent.
+- Add `scripts\push-github.ps1`: switch to `PVTK_2`, block secret files (`userdata`, `sdk.properties`, tokens, APK, logs...), commit (`-Message`/`-MessageFile`), push; `-Tag` + `-Release` create a GitHub Release with the files in `dist\` (needs `gh`); `-DryRun` only previews.
+- Menus: **Option** has `IP` (main IP / extra IPs / `Edit ip...`), `Advanced` (extra buttons: "Hãy đợi"/"Vận hành lỗi" guards, thread dump F12, UI probe F11, open `userdata`) and `Info...` (version, GitHub link, update check by Release tag); **View** has Increase font size, Decrease font size, Font. `build-dist.ps1` passes `-Dpvtk.version`.
 
-## Build 18 (sharper text)
-- `Config.FONT_SCALE` is automatic by resolution; override with `-Dpvtk.fontscale`.
-- Bicubic/bilinear interpolation for fractional or shrinking scales; integer scales keep crisp pixels.
-- `-Scale 1` recommended, for example `-Width 540 -Height 960 -Scale 1`.
+## Commit 21 (`b5c9184`)
+- `run-bytecode.ps1 -DeviceId` (`-Dpvtk.deviceid`): sends the device ID of the phone the token came from.
+- Compact `org.json` (`JSONObject`/`JSONArray`/`JSONException`) added under `src\compat`; fixes the `NoClassDefFoundError` freeze in `GameWorld.doGetIsOpen`.
 
-## Build 17
-- Fixed the root cause of corrupted images and character animations: `BufferedInputStream.skip` may skip fewer bytes than requested. Added `GameLoader` (disable with `-Dpvtk.loader=false`).
-- `Graphics.drawRegion`: source regions outside the image are silently clipped, as on Android.
+## Commit 20 (`1df5fc8`: start of the PVTK 2 project, builds 42 to 59)
+- PVTK 2 project (APK `vn.cmn.bokinhvan`, server `103.68.254.52:30000`): `extract-apk.ps1` uses the original APK, supports multi-dex and extracts all of `assets\` (subfolders too); enjarify is patched automatically (`patch-enjarify.ps1`, primitive `const-class`).
+- MIDlet class read from `jad.properties` (`-MIDlet` to override, exe/jar accept `-Dpvtk.midlet`); compatibility classes (`src\compat`, stub `Context`/`Activity`/`PipActivity`/`CMNManager`...) added when `classes.jar` lacks them.
+- Fixes the game quitting by itself (`Tool.isEmulator` saw `java.applet.Applet`) and the `assets/...` resource paths (`GameLoader` loads `PipActivity`, retries without the prefix); diagnostics added (`gStage`, stack sampling, `THIEU TAI NGUYEN`, `-ExLog`).
+- Login: Account + Password popup (errors shown as `Lỗi <code>: <cause>`) plus "Paste access token"; token stored in the data folder, preset with `-Dpvtk.token`. The SDK auth API is unknown, so the Login button returns `E_NO_API`.
+- PVTK2 default server `103.68.254.52` (login HTTP 8079, test `123.30.133.164`); default game frame 320×568, `run-bytecode` defaults to `-Scale 1.5`.
+- Name and icon **Phong Vân Truyền Kỳ 2**: window/dialog titles, icon from `data\icon.png` (`-Dpvtk.icon`, inside the jar, or `data\icon.png`).
+- Optional scripts (`cleanup`, `build-release`, `upscale-assets`, `apply-hd`) moved to `scripts-extra\` (git-ignored).
 
-## Build 16
-- Bad images log the first 24 bytes and the reason, and are saved to `~/.pvtk/badimg/*.bin`; stray headers before PNG/JPEG/GIF data are skipped.
-- HD example: `-Width 720 -Height 1280 -Scale 0.75`.
+## Commit 19 (`2e6906a`: PVTK_2 split from build 41 of `main`)
+- Removed PVTK_1-only content from the branch: the old `CHANGELOG.md`, `ci-stubs\`, `fonts\`, `release\PVTK_1\`; moved `find_msg.py` into `scripts\`.
 
-## Build 15
-- `DedupStream`: repeated stack traces are printed once (disable with `-Dpvtk.dedup=false`).
-- `-Enjarify` (dex to jar conversion that handles try/catch better than dex2jar) and `-Diag`.
-
-## Build 14: run the original bytecode
-- Replaced jadx source (possible logic errors) with `classes.dex` converted to a jar. 2164 method/field references were checked against the shim.
-
-## Build 13
-- Removed a stray `break;` in `com.hz.net.OutPut.run()` (the send thread exited early). Legacy jadx path.
-
-## Build 12
-- MIDP socket semantics: closing a stream does not close the connection; only `SocketConnection.close()` does.
-
-## Build 11
-- Network logging with `-Debug`: `SEND`/`RECV`, connections, EOF, read/write errors.
+## Commit 18 (`8764d0c`)
+- Removed the large release archive from the repository.

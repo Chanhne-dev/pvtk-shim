@@ -26,9 +26,9 @@ param(
   [string]$FontFile = "",      # hoac duong dan file .ttf/.otf (ap dung cho TOAN BO chu)
   [int]$FontMin = 0,           # co chu toi thieu (px), vd 15: nhan nho de doc hon
   [int]$Render = 0,            # he so ve o do phan giai that (1..4); 0 = tu dong theo -Scale
-  [switch]$HdDump,             # xuat anh game ra ~/.pvtk2/hd/src de AI phong to (xem scripts-extra\upscale-assets.ps1)
+  [switch]$HdDump,             # xuat anh game ra userdata\hd\src de AI phong to (xem scripts-extra\upscale-assets.ps1)
   [switch]$NoHd,               # khong dung anh HD
-  [string]$HdDir = "",         # thu muc HD (mac dinh ~/.pvtk2/hd)
+  [string]$HdDir = "",         # thu muc HD (mac dinh <du an>\userdata\hd)
   [switch]$Reconvert,
   [switch]$NoVerify,
   [string]$DeviceId = "",      # ID thiet bi gui len server (mac dinh: tu sinh theo may); dung ID cua dien thoai da lay token
@@ -129,6 +129,10 @@ if ($NoHd) { $hdOpts += "-Dpvtk.hd=false" }
 if ($HdDir -ne "") { $hdOpts += "-Dpvtk.hddir=$HdDir" }
 $iconFile = Join-Path $RepoRoot "data\icon.png"   # icon cua so game
 if (Test-Path $iconFile) { $hdOpts += "-Dpvtk.icon=$iconFile" }
+# du lieu game (token, sdk.properties, RMS, cai dat...) luon o <thu muc du an>\userdata, khong dung ~/.pvtk2
+$userData = Join-Path $RepoRoot "userdata"
+if (-not (Test-Path $userData)) { New-Item -ItemType Directory -Path $userData | Out-Null }
+$hdOpts += "-Dpvtk.home=$userData"
 # lop MIDlet: -MIDlet > jad.properties (MIDlet-Class) > com.hz.GameMIDlet
 if ($MIDlet -eq "") {
   $MIDlet = "com.hz.GameMIDlet"

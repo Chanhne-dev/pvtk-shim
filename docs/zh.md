@@ -19,9 +19,9 @@
    - `-FontScale 1.1`：调整字号（1 为原始大小）。
    - `-NoVerify`：遇到 `VerifyError` 时使用。
    - `-Diag`：输出 `GameView.drawFragmentBox` 的异常表。
-3. 打包：`.\scripts\build-dist.ps1 -Version 1.0.0`，生成 `dist\PVTK-2-1.2.0.jar`（`java -jar PVTK-2-1.2.0.jar`）、`dist\PVTK 2\PVTK 2.exe` 和 `dist\PVTK-2-1.2.0-windows.zip`。JAR/EXE 内含全部游戏代码和资源，可独立运行。
+3. 打包：`.\scripts\build-dist.ps1 -Version 1.4.0`，生成 `dist\PVTK-2-1.4.0.jar`（`java -jar PVTK-2-1.4.0.jar`）、`dist\PVTK 2\PVTK 2.exe` 和 `dist\PVTK-2-1.4.0-windows.zip`。JAR/EXE 内含全部游戏代码和资源，可独立运行。
 4. 发布（在本机构建，不在 GitHub 自动构建）：先提交并推送 `main`，然后执行
-   `gh release create v1.0.0 dist\PVTK-2-1.2.0.jar dist\PVTK-2-1.2.0-windows.zip --title "v1.0.0" --target main`
+   `gh release create v1.4.0 dist\PVTK-2-1.4.0.jar dist\PVTK-2-1.4.0-windows.zip --title "v1.4.0" --target PVTK_2`
    Release 包含游戏的代码和资源；若无发行权，请使用 `--draft` 或保持私有。
 5. 清理旧目录：先 `.\scripts-extra\cleanup.ps1`（预览），再 `.\scripts-extra\cleanup.ps1 -Run`。
 

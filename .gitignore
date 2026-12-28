@@ -27,5 +27,6 @@ target/
 release/
 .pvtk/
 .pvtk2/
+userdata/
 run.log
 crash.log

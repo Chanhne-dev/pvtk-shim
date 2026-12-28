@@ -19,9 +19,9 @@ Repo không chứa code/tài nguyên game. Các thư mục `data\`, `resources\`
    - `-FontScale 1.1`: chỉnh cỡ chữ (1 = cỡ gốc).
    - `-NoVerify`: dùng khi gặp `VerifyError`.
    - `-Diag`: xuất bảng ngoại lệ của `GameView.drawFragmentBox`.
-3. Đóng gói: `.\scripts\build-dist.ps1 -Version 1.0.0` cho ra `dist\PVTK-2-1.2.0.jar` (`java -jar PVTK-2-1.2.0.jar`), `dist\PVTK 2\PVTK 2.exe` và `dist\PVTK-2-1.2.0-windows.zip`. JAR/EXE chứa TOÀN BỘ code + tài nguyên game, chạy độc lập.
+3. Đóng gói: `.\scripts\build-dist.ps1 -Version 1.4.0` cho ra `dist\PVTK-2-1.4.0.jar` (`java -jar PVTK-2-1.4.0.jar`), `dist\PVTK 2\PVTK 2.exe` và `dist\PVTK-2-1.4.0-windows.zip`. JAR/EXE chứa TOÀN BỘ code + tài nguyên game, chạy độc lập.
 4. Release (build trên máy, không build tự động trên GitHub): commit và push `main` trước, rồi
-   `gh release create v1.0.0 dist\PVTK-2-1.2.0.jar dist\PVTK-2-1.2.0-windows.zip --title "v1.0.0" --target main`
+   `gh release create v1.4.0 dist\PVTK-2-1.4.0.jar dist\PVTK-2-1.4.0-windows.zip --title "v1.4.0" --target PVTK_2`
    Bản Release chứa code và tài nguyên game, nên để `--draft`/private nếu bạn không có quyền phân phối.
 5. Dọn thư mục cũ: `.\scripts-extra\cleanup.ps1` (xem trước) rồi `.\scripts-extra\cleanup.ps1 -Run`.
 
