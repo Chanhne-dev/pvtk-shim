@@ -1,9 +1,0 @@
-v35.5.0: menu Option/View, userdata, ảnh HD, Setup Inno
-
-- Đổi tên app thành Phong Vân Truyền Kỳ 1, icon resources\icon.png
-- Menu Option (IP, Advanced, Info) và View; kiểm tra cập nhật qua tag pvtk1-v*
-- Dữ liệu người chơi lưu ở userdata cạnh exe/jar
-- Bản build thay ảnh thường bằng ảnh HD
-- Setup bằng Inno Setup, thêm publish-release.ps1, file VERSION, SHA256
-- Sửa nút/khung bị hắt sáng (Image.createImage trong suốt)
-- Đồng bộ nhật ký vi/en/zh, xóa CHANGELOG.md, cập nhật README và docs
