@@ -5,6 +5,7 @@
 Nhật ký theo **số commit của nhánh main** (PVTK_1, commit hiện tại là 7). Thay đổi mới được ghi từng dòng dưới mục "Commit 8 (đang soạn)"; khi bạn yêu cầu viết commit thì mục này trở thành commit 8 và dòng mới bắt đầu mục commit 9. Số "Bản" là số nội bộ cũ.
 
 ## Commit 8 (đang soạn)
+- `README.md` có link tải PVTK 1 (v35.5.0) và PVTK 2 (v1.4.0) ở đầu trang.
 
 ## Commit 7 (v35.5.0)
 - Đổi cách ghi nhật ký: theo số commit, thay đổi mới ghi từng dòng dưới mục đang soạn.

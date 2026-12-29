@@ -5,6 +5,7 @@
 Entries are numbered by **commit count on the main branch** (PVTK_1, the current commit is 7). New changes are added line by line under "Commit 8 (in progress)"; when you ask for the commit, that section becomes commit 8 and new lines start a commit 9 section. "Build" numbers are the old internal numbering.
 
 ## Commit 8 (in progress)
+- `README.md` has download links for PVTK 1 (v35.5.0) and PVTK 2 (v1.4.0) at the top.
 
 ## Commit 7 (v35.5.0)
 - New changelog scheme: numbered by commit, with new changes listed line by line under the section in progress.

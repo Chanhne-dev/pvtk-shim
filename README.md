@@ -1,5 +1,14 @@
 # pvtk-shim
 
+## Tải về / Download / 下载
+
+| Game | Version | Setup (Windows) | Portable | JAR | Checksum | Release |
+|---|---|---|---|---|---|---|
+| Phong Vân Truyền Kỳ 1 | 35.5.0 | [⬇ Setup](https://github.com/Chanhne-dev/pvtk-shim/releases/download/pvtk1-v35.5.0/PhongVanTruyenKy1-Setup-Windows10-x64.exe) | [ZIP](https://github.com/Chanhne-dev/pvtk-shim/releases/download/pvtk1-v35.5.0/PVTK_1-win64.zip) | [JAR](https://github.com/Chanhne-dev/pvtk-shim/releases/download/pvtk1-v35.5.0/PVTK_1.jar) | [SHA256](https://github.com/Chanhne-dev/pvtk-shim/releases/download/pvtk1-v35.5.0/SHA256.txt) | [pvtk1-v35.5.0](https://github.com/Chanhne-dev/pvtk-shim/releases/tag/pvtk1-v35.5.0) |
+| Phong Vân Truyền Kỳ 2 | 1.4.0 | [⬇ Setup](https://github.com/Chanhne-dev/pvtk-shim/releases/download/v1.4.0/PVTK-2-1.4.0-setup.exe) | [ZIP](https://github.com/Chanhne-dev/pvtk-shim/releases/download/v1.4.0/PVTK-2-1.4.0-windows.zip) | [JAR](https://github.com/Chanhne-dev/pvtk-shim/releases/download/v1.4.0/PVTK-2-1.4.0.jar) | [SHA256](https://github.com/Chanhne-dev/pvtk-shim/releases/download/v1.4.0/SHA256SUMS.txt) | [v1.4.0](https://github.com/Chanhne-dev/pvtk-shim/releases/tag/v1.4.0) |
+
+Tất cả bản phát hành / All releases / 全部版本: [https://github.com/Chanhne-dev/pvtk-shim/releases](https://github.com/Chanhne-dev/pvtk-shim/releases)
+
 WorldOL · Java2D/Swing · J2ME shim
 
 | Language | README | Docs | Changelog |
