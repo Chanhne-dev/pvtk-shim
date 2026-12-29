@@ -144,8 +144,10 @@ public final class HdStore {
 
     private static BufferedImage load(String key) {
         try {
+            // uu tien anh HD cua du an (resources\\hd hoac trong jar); -Dpvtk.hddir thi uu tien thu muc do
             File f = new File(OUT, key + ".png");
-            if (f.isFile()) {
+            if (f.isFile() && (System.getProperty("pvtk.hddir") != null || !CLASSPATH
+                    || HdStore.class.getResource("/hd/" + key + ".png") == null)) {
                 return ImageIO.read(f);
             }
             if (CLASSPATH) {

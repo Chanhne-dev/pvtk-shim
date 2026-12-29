@@ -1,6 +1,6 @@
 <#
   Dong goi TOAN BO (shim + code game + tai nguyen) thanh 1 JAR va 1 EXE chay doc lap.
-    .\scripts\build-dist.ps1 -Version 1.0.0     # -> dist\pvtk.jar, dist\PvtkShim\PvtkShim.exe, dist\PvtkShim-win64.zip
+    .\scripts\build-dist.ps1 -Version 1.0.0     # -> dist\pvtk.jar, dist\PhongVanTruyenKy1\PhongVanTruyenKy1.exe, dist\PhongVanTruyenKy1-win64.zip
     .\scripts\build-dist.ps1 -JarOnly           # chi tao jar
   Tuy chon: -Width -Height -Scale -FontScale (tham so mac dinh cua exe), -Console (hien cua so log).
   Dieu kien: da chay  .\scripts\extract-apk.ps1 -Apk <pvtk.apk>  (tao resources\ va bytecode\classes.jar). JDK 17+.
@@ -17,8 +17,11 @@ param(
   [int]$FontMin = 0,           # co chu toi thieu (px)
   [int]$Render = 0,            # he so ve o do phan giai that (0 = tu dong theo -Scale)
   [string]$HdDir = "",         # (tuy chon) thu muc anh HD khac; mac dinh dung resources\hd
-  [string]$Version = "1.0.0",
-  [switch]$Console
+  [string]$Version = "",       # mac dinh doc tu file VERSION
+  [switch]$Console,
+  [string]$Icon = "",          # icon app (mac dinh resources\icon.png)
+  [switch]$KeepOriginal,       # giu ca anh thuong (mac dinh: anh nao co ban HD thi thay luon anh thuong)
+  [switch]$NoHd                # khong dong goi anh HD (mac dinh CO dong goi)
 )
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
@@ -32,6 +35,17 @@ $build = Join-Path $root "build"
 $stage = Join-Path $build "stage"
 $classes = Join-Path $build "classes"
 $dist = Join-Path $root "dist"
+# giu lai userdata (du lieu nguoi choi) trong dist\ truoc khi xoa; tra lai o khoi finally
+$keep = Join-Path $root ".userdata-keep"
+$userdata = @{ jar = (Join-Path $dist "userdata"); exe = (Join-Path $dist "PhongVanTruyenKy1\userdata") }
+foreach ($k in $userdata.Keys) {
+  $saved = Join-Path $keep $k
+  if ((Test-Path $userdata[$k]) -and -not (Test-Path $saved)) {
+    New-Item -ItemType Directory -Force $keep | Out-Null
+    Move-Item $userdata[$k] $saved
+  }
+}
+try {
 foreach ($d in $build, $dist) { if (Test-Path $d) { Remove-Item -Recurse -Force $d } }
 New-Item -ItemType Directory -Force -Path $stage, $classes, $dist | Out-Null
 
@@ -61,16 +75,44 @@ if ($FontFile -ne "") {
 # anh HD (do AI phong to bang scripts\upscale-assets.ps1): mac dinh nam trong resources\hd nen da duoc chep o tren;
 # neu chi dinh -HdDir khac thi chep them vao hd\ cua jar
 $hdStage = Join-Path $stage "hd"
+# resources\hd chua co anh: lay anh HD kieu cu trong .pvtk\hd\out
+if (-not $NoHd -and $HdDir -eq "" -and $env:USERPROFILE -and -not (Get-ChildItem $hdStage -Filter *.png -ErrorAction SilentlyContinue)) {
+  $legacy = Join-Path $env:USERPROFILE ".pvtk\hd\out"
+  if (Test-Path $legacy) { $HdDir = $legacy }
+}
 if ($HdDir -ne "" -and (Test-Path $HdDir) -and ((Resolve-Path $HdDir).Path -ne (Resolve-Path (Join-Path $res "hd") -ErrorAction SilentlyContinue).Path)) {
   New-Item -ItemType Directory -Force $hdStage | Out-Null
   Copy-Item (Join-Path $HdDir "*.png") $hdStage
 }
+if ($NoHd -and (Test-Path $hdStage)) { Remove-Item -Recurse -Force $hdStage }
 if ((Test-Path $hdStage) -and (Get-ChildItem $hdStage -Filter *.png -ErrorAction SilentlyContinue)) {
   "hd" | Set-Content -Path (Join-Path $hdStage "hd.marker") -Encoding ASCII
   Write-Host "Dong goi anh HD: $((Get-ChildItem $hdStage -Filter *.png).Count) anh"
 } else {
-  Write-Host "Khong co anh HD (bo qua). Tao bang: .\scripts\run-bytecode.ps1 -HdDump roi .\scripts\upscale-assets.ps1"
+  Write-Host "KHONG CO ANH HD trong ban build. Tao bang: .\scripts\run-bytecode.ps1 -HdDump roi .\scripts\upscale-assets.ps1"
 }
+# anh co ban HD: dat ban HD vao cho anh thuong va bo ban trong hd\ (chi trong ban build, resources\ giu nguyen)
+if (-not $NoHd -and -not $KeepOriginal -and (Test-Path (Join-Path $hdStage "hd.marker"))) {
+  & java -cp $classes com.pvtk.desktop.HdApply $stage $hdStage --run
+  if ($LASTEXITCODE -ne 0) { Write-Host "Thay anh thuong bang anh HD loi."; exit 1 }
+}
+
+# --- icon ---
+if ($Icon -eq "") { $Icon = Join-Path $root "resources\icon.png" }
+$ico = ""
+if (Test-Path -LiteralPath $Icon) {
+  $appDir = Join-Path $stage "app"
+  New-Item -ItemType Directory -Force $appDir | Out-Null
+  Copy-Item -LiteralPath $Icon (Join-Path $appDir "icon.png")
+  $ico = Join-Path $build "icon.ico"
+  & java -cp $classes com.pvtk.desktop.IcoMaker $Icon $ico
+  if ($LASTEXITCODE -ne 0) { Write-Host "Khong tao duoc icon.ico"; exit 1 }
+} else {
+  Write-Host "Khong thay icon: $Icon (build voi icon mac dinh)"
+}
+if ($Version -eq "") { $Version = (Get-Content (Join-Path $root "VERSION") -TotalCount 1).Trim() }
+New-Item -ItemType Directory -Force (Join-Path $stage "app") | Out-Null
+$Version | Set-Content -Path (Join-Path $stage "app\version.txt") -Encoding ASCII
 $mf = Join-Path $build "manifest.txt"
 @("Main-Class: com.pvtk.desktop.Main", "") | Set-Content -Path $mf -Encoding ASCII
 $jar = Join-Path $dist "pvtk.jar"
@@ -88,12 +130,25 @@ if ($FontScale -gt 0) { $opts += "-Dpvtk.fontscale=$FontScale" }
 if ($Render -gt 0) { $opts += "-Dpvtk.render=$Render" }
 if ($FontMin -gt 0) { $opts += "-Dpvtk.fontmin=$FontMin" }
 if ($Font -ne "") { $opts += "-Dpvtk.font=$Font" }
-$a = @("--type", "app-image", "--name", "PvtkShim", "--app-version", $Version,
+$mods = "java.base,java.desktop,java.logging,java.xml,java.naming,java.management,java.prefs,jdk.unsupported"
+# HTTPS toi GitHub (kiem tra cap nhat) can jdk.crypto.ec tren JDK cu
+if (& java --list-modules | Select-String "^jdk\.crypto\.ec") { $mods += ",jdk.crypto.ec" }
+$a = @("--type", "app-image", "--name", "PhongVanTruyenKy1", "--app-version", $Version,
   "--input", $input, "--main-jar", "pvtk.jar", "--main-class", "com.pvtk.desktop.Main",
-  "--dest", $dist, "--add-modules", "java.base,java.desktop,java.logging,java.xml,java.naming,java.management,java.prefs,jdk.unsupported")
+  "--dest", $dist, "--add-modules", $mods)
 foreach ($o in $opts) { $a += @("--java-options", $o) }
 if ($Console) { $a += "--win-console" }
+if ($ico -ne "") { $a += @("--icon", $ico) }
 & jpackage @a
 if ($LASTEXITCODE -ne 0) { Write-Host "jpackage loi (can JDK 17+ tren Windows)."; exit 1 }
-Compress-Archive -Force -Path (Join-Path $dist "PvtkShim") -DestinationPath (Join-Path $dist "PvtkShim-win64.zip")
-Write-Host "Da tao $dist\PvtkShim\PvtkShim.exe va $dist\PvtkShim-win64.zip (upload len Release)"
+Compress-Archive -Force -Path (Join-Path $dist "PhongVanTruyenKy1") -DestinationPath (Join-Path $dist "PhongVanTruyenKy1-win64.zip")
+Write-Host "Da tao $dist\PhongVanTruyenKy1\PhongVanTruyenKy1.exe va $dist\PhongVanTruyenKy1-win64.zip (upload len Release)"
+} finally {
+  foreach ($k in $userdata.Keys) {
+    $saved = Join-Path $keep $k
+    if ((Test-Path $saved) -and -not (Test-Path $userdata[$k])) {
+      New-Item -ItemType Directory -Force (Split-Path -Parent $userdata[$k]) | Out-Null
+      Move-Item $saved $userdata[$k]
+    }
+  }
+}

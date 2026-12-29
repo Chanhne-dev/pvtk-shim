@@ -19,13 +19,13 @@
    - `-FontScale 1.1`：调整字号（1 为原始大小）。
    - `-NoVerify`：遇到 `VerifyError` 时使用。
    - `-Diag`：输出 `GameView.drawFragmentBox` 的异常表。
-3. 打包：`.\scripts\build-dist.ps1 -Version 1.0.0`，生成 `dist\pvtk.jar`（`java -jar pvtk.jar`）、`dist\PvtkShim\PvtkShim.exe` 和 `dist\PvtkShim-win64.zip`。JAR/EXE 内含全部游戏代码和资源，可独立运行。
+3. 打包：`.\scripts\build-dist.ps1 -Version 1.0.0`，生成 `dist\pvtk.jar`（`java -jar pvtk.jar`）、`dist\PhongVanTruyenKy1\PhongVanTruyenKy1.exe` 和 `dist\PhongVanTruyenKy1-win64.zip`。JAR/EXE 内含全部游戏代码和资源，可独立运行。
 4. 发布（在本机构建，不在 GitHub 自动构建）：先提交并推送 `main`，然后执行
-   `gh release create v1.0.0 dist\pvtk.jar dist\PvtkShim-win64.zip --title "v1.0.0" --target main`
+   `gh release create v1.0.0 dist\pvtk.jar dist\PhongVanTruyenKy1-win64.zip --title "v1.0.0" --target main`
    Release 包含游戏的代码和资源；若无发行权，请使用 `--draft` 或保持私有。
 5. 清理旧目录：先 `.\scripts\cleanup.ps1`（预览），再 `.\scripts\cleanup.ps1 -Run`。
 
-EXE 启动错误会写入 `%USERPROFILE%\.pvtk\crash.log`。
+EXE 启动错误会写入 `userdata\crash.log`。
 
 ## 4. 按键
 | 键盘 | J2ME |
@@ -53,12 +53,12 @@ EXE 启动错误会写入 `%USERPROFILE%\.pvtk\crash.log`。
 
 ## 5b. 选择服务器
 默认隐藏。打开游戏窗口顶部的 **Option** 菜单：
-- **Option → IP server**：显示可选列表：*主服务器 (123.30.142.219)*（固定）或已保存的自定义 IP。
-- **Option → Edit IP...**：**Thêm...**（添加，输入 `IP` 或 `IP:端口`）或 **Xoá**（删除）自定义 IP。主服务器不可删除。
-- **Option → 缩小/放大/默认字号** 及菜单栏 **A-/A+** 按钮（中间显示百分比）可运行时调整字号，每步 5%（50%–250%）。
-- **Option → 字体...**：选择系统字体或 **选择 .ttf/.otf 文件...**，带预览。保存于 `~/.pvtk/font.properties`。部分游戏界面会缓存布局，需重新打开界面才能完全生效。
+- **Option → IP**：选择*主服务器 (123.30.142.219)*（固定）或已保存的自定义 IP。
+- **Option → IP → Edit IP...**：**添加**（输入 `IP` 或 `IP:端口`）或**删除**自定义 IP。主服务器不可删除。
+- **View → 放大/缩小/默认字号**：运行时调整字号，每步 5%（50%–250%）。
+- **View → 字体...**：选择系统字体或 **.ttf/.otf 文件**，带预览。保存于 `userdata/font.properties`。部分游戏界面会缓存布局，需重新打开界面。
 - 主服务器保持游戏自身使用的地址。自定义 IP：游戏所有 socket 连接转到该 IP；仅当条目带端口且游戏连接 30000 端口时才替换端口。
-- 仅对新连接生效：修改后请返回登录界面或重启游戏。保存在 `~/.pvtk/server.properties`，可用 `-Dpvtk.server=IP[:端口]` 预设。
+- 仅对新连接生效：修改后请返回登录界面或重启游戏。保存在 `userdata/server.properties`，可用 `-Dpvtk.server=IP[:端口]` 预设。
 
 ## 5c. 清晰的文字和图标（真实分辨率渲染 + AI）
 - **文字**：默认按窗口的真实分辨率绘制（`pvtk.render` = `-Scale` 向上取整；例如 `-Scale 1.5` 先按 2 倍渲染再缩小）。文字使用矢量字体，非常清晰。手动指定：`-Render 1..4`。没有 HD 版本的图片会被平滑插值（关闭：`-Dpvtk.imgsmooth=false`）。
@@ -67,7 +67,7 @@ EXE 启动错误会写入 `%USERPROFILE%\.pvtk\crash.log`。
   1. `.\scripts\run-bytecode.ps1 -HdDump`，然后进入游戏并浏览多个界面：每张解码出的游戏图片都会导出到 `%USERPROFILE%\.pvtk\hd\src`。
   2. `.\scripts\upscale-assets.ps1` 自动下载 Real-ESRGAN（模型 `realesrgan-x4plus-anime`，4 倍），把新图片放大到 `resources\hd\`（与其他资源同目录；旧的 `%USERPROFILE%\.pvtk\hd\out` 中的 HD 图会自动导入）。可重复运行，只处理新图片（`-Force` 重做）。
   3. `.\scripts\run-bytecode.ps1 -Scale 1.5`：游戏会自动使用 HD 图片（关闭：`-NoHd`）。
-  4. `.\scripts\build-dist.ps1`：把 HD 图片打包进 `pvtk.jar` / `PvtkShim.exe`（`-HdDir` 指定其他目录）。
+  4. `.\scripts\build-dist.ps1`：把 HD 图片打包进 `pvtk.jar` / `PhongVanTruyenKy1.exe`（`-HdDir` 指定其他目录）。
 - **用 HD 版本直接替换原始 PNG**（不再并存）：`.\scripts\apply-hd.ps1` 预览，`.\scripts\apply-hd.ps1 -Run` 执行（原图备份到 `data\resources-backup`）。游戏仍看到原来的逻辑尺寸，shim 自动换算并清晰绘制。仅替换独立的 `.png` 文件；`.pd` 包内的图片仍使用 `resources\hd\`。
 - 为什么进游戏后不如 HD 文件清晰：游戏以较小的逻辑尺寸（约 40-50px）绘制图标。`-Scale 1` 时窗口只有这么多像素，HD 图会被缩回去。要看到 HD 细节需要更多像素：`-Scale 1.5` 或 `-Scale 2`（窗口更大）。自构建 33 起，HD 图使用高质量滤波缩小（不再有锯齿/黑边）。
 - 只有导出过的图片才有 HD 版本；游戏中没出现过的图片没有。用字体绘制的文字保持矢量，不需要 AI。
@@ -83,7 +83,7 @@ EXE 启动错误会写入 `%USERPROFILE%\.pvtk\crash.log`。
 - 画面马赛克源于游戏先把场景画到 320x480 缓冲区再放大：现在该缓冲区按 `pvtk.offrender` 以高分辨率绘制（默认随窗口大小；太慢时可用 `-Dpvtk.offrender=1` 关闭）。
 
 ## 6. 保存的数据
-`~/.pvtk/rms`（RecordStore）、`~/.pvtk/fs`（FileConnection）、`~/.pvtk/screenshots`、`~/.pvtk/badimg`、`~/.pvtk/crash.log`。
+`userdata/rms`（RecordStore）、`userdata/fs`（FileConnection）、`userdata/screenshots`、`userdata/badimg`、`userdata/crash.log`。 `userdata` 位于 exe/jar 旁（从源码运行时为 `~/.pvtk`）；可用 `-Dpvtk.home` 更改。
 
 ## 7. 已知限制
 - 不支持：音频（`javax.microedition.media`）、短信、摄像头、PIM、广告、支付。
@@ -95,4 +95,4 @@ EXE 启动错误会写入 `%USERPROFILE%\.pvtk\crash.log`。
 - 使用 `-Debug` 并查看 `bytecode\run.log`：按键/鼠标事件、网络连接、缺失图片。
 - 游戏运行时按 F12，查看线程在等待什么。
 - 日志含账号名（十六进制）和服务器地址，请勿公开分享。
-- 损坏的图片保存在 `~/.pvtk/badimg`。
+- 损坏的图片保存在 `userdata/badimg`。

@@ -1,7 +1,6 @@
 package javax.microedition.lcdui;
 
 import java.awt.AlphaComposite;
-import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.geom.AffineTransform;
@@ -146,18 +145,12 @@ public class Image {
             throw new IllegalArgumentException("kich thuoc anh khong hop le");
         }
         BufferedImage b = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-        Graphics2D g = b.createGraphics();
-        g.setColor(Color.WHITE);
-        g.fillRect(0, 0, width, height);
-        g.dispose();
+        // Nhu ban Android goc (Bitmap.createBitmap ARGB_8888): anh moi trong suot hoan toan, KHONG to trang.
+        // To trang lam anh nut/khung ban trong suot ghep qua bo dem bi hat sang.
         Image im = new Image(b, true);
         int s = com.pvtk.desktop.Config.OFFSCREEN_RS;
         if (s > 1 && (long) width * height >= 100000L) {
             BufferedImage bk = new BufferedImage(width * s, height * s, BufferedImage.TYPE_INT_ARGB);
-            Graphics2D bg = bk.createGraphics();
-            bg.setColor(Color.WHITE);
-            bg.fillRect(0, 0, bk.getWidth(), bk.getHeight());
-            bg.dispose();
             im.back = bk;
             im.backRs = s;
         }

@@ -6,7 +6,7 @@
     1) .\scripts\run-bytecode.ps1 -HdDump        # choi game, vao nhieu man hinh; moi anh duoc xuat ra ~/.pvtk/hd/src (can cho anh trong goi .pd)
     2) .\scripts\upscale-assets.ps1              # phong to cac anh chua xu ly -> resources\hd\ (chay lai duoc, chi xu ly anh moi)
     3) .\scripts\run-bytecode.ps1 -Scale 1.5     # game tu dung anh HD neu co (tat: -NoHd)
-    4) .\scripts\build-dist.ps1                  # dong goi anh HD vao pvtk.jar / PvtkShim.exe
+    4) .\scripts\build-dist.ps1                  # dong goi anh HD vao pvtk.jar / PhongVanTruyenKy1.exe
 
   Tham so:
     -Tool   duong dan realesrgan-ncnn-vulkan.exe (bo trong = tu tai vao tools\realesrgan)

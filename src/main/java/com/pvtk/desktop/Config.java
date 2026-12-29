@@ -46,9 +46,84 @@ public final class Config {
     public static final boolean HD_DUMP = Boolean.getBoolean("pvtk.hddump");
     /** false = khong dung anh HD (-Dpvtk.hd=false). */
     public static final boolean HD_USE = !"false".equalsIgnoreCase(System.getProperty("pvtk.hd"));
-    public static final File HOME = new File(System.getProperty("user.home"), ".pvtk");
+    /** Du lieu nguoi choi: userdata canh exe/jar (xem {@link #home()}). */
+    public static final File HOME = home();
     public static final File RMS_DIR = new File(HOME, "rms");
     public static final File FS_DIR = new File(HOME, "fs");
+
+    /**
+     * -Dpvtk.home; neu chay tu exe/jar thi userdata canh file do; chay tu ma nguon hoac thu muc khong ghi duoc
+     * thi dung ~/.pvtk. Lan dau tao userdata se chep du lieu cu tu ~/.pvtk sang (giu nguyen ban cu).
+     */
+    private static File home() {
+        File old = new File(System.getProperty("user.home"), ".pvtk");
+        String set = System.getProperty("pvtk.home", "").trim();
+        if (set.length() > 0) {
+            return new File(set);
+        }
+        File app = appDir();
+        if (app == null) {
+            return old;
+        }
+        File data = new File(app, "userdata");
+        boolean first = !data.isDirectory();
+        if ((first && !data.mkdirs()) || !writable(data)) {
+            System.out.println("[pvtk] Khong ghi duoc " + data + ", dung " + old);
+            return old;
+        }
+        if (first && old.isDirectory()) {
+            try {
+                copy(old, data);
+                System.out.println("[pvtk] Da chep du lieu cu tu " + old + " sang " + data);
+            } catch (java.io.IOException e) {
+                System.out.println("[pvtk] Khong chep duoc du lieu cu: " + e);
+            }
+        }
+        return data;
+    }
+
+    /** Thu muc chua exe (jpackage) hoac jar; null neu chay tu cac file class. */
+    private static File appDir() {
+        String exe = System.getProperty("jpackage.app-path", "");
+        if (exe.length() > 0) {
+            return new File(exe).getAbsoluteFile().getParentFile();
+        }
+        try {
+            File code = new File(Config.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+            return code.isFile() ? code.getAbsoluteFile().getParentFile() : null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static boolean writable(File dir) {
+        try {
+            File probe = File.createTempFile("ghi", ".tmp", dir);
+            probe.delete();
+            return true;
+        } catch (java.io.IOException e) {
+            return false;
+        }
+    }
+
+    /** Chep thu muc, bo qua hd\\ (thu muc lam viec anh HD, khong phai du lieu nguoi choi). */
+    private static void copy(File from, File to) throws java.io.IOException {
+        File[] files = from.listFiles();
+        if (files == null) {
+            return;
+        }
+        for (File f : files) {
+            File target = new File(to, f.getName());
+            if (f.isDirectory()) {
+                if (!f.getName().equals("hd")) {
+                    target.mkdirs();
+                    copy(f, target);
+                }
+            } else {
+                java.nio.file.Files.copy(f.toPath(), target.toPath());
+            }
+        }
+    }
 
     private static double scale() {
         String p = System.getProperty("pvtk.scale", "1").trim();

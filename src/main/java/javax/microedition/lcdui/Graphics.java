@@ -418,7 +418,7 @@ public class Graphics {
             if (sx < 0 || sy < 0 || sw <= 0 || sh <= 0) {
                 return;
             }
-            BufferedImage part = new BufferedImage(sw, sh, BufferedImage.TYPE_INT_RGB);
+            BufferedImage part = new BufferedImage(sw, sh, target.getType());
             part.getRaster().setRect(-sx, -sy, target.getRaster());
             java.awt.Graphics2D d = target.createGraphics();
             d.drawImage(part, (p[0] + tx) * rs, (p[1] + ty) * rs, null);

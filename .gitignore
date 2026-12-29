@@ -19,3 +19,6 @@ target/
 # Release binaries
 release/*.zip
 release/**/*.zip
+release/**/*.exe
+userdata/
+.userdata-keep/

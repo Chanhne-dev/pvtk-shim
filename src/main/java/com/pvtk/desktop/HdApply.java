@@ -34,7 +34,12 @@ public final class HdApply {
             }
         }
         int[] c = new int[4]; // thay, co HD, da ap dung, khong khop
-        scan(res, res, hd, run, backup, c);
+        java.util.Set<File> used = new java.util.HashSet<File>();
+        scan(res, res, hd, run, backup, c, used);
+        // xoa sau khi quet xong: nhieu anh goc giong nhau dung chung mot ban HD
+        for (File h : used) {
+            Files.delete(h.toPath());
+        }
         System.out.println("PNG goc: " + c[0] + " | co ban HD: " + c[1] + (run ? " | DA THAY: " : " | se thay: ") + c[2]
                 + " | bo qua (HD khong khop kich thuoc/da la HD): " + c[3]);
         if (!run) {
@@ -42,14 +47,15 @@ public final class HdApply {
         }
     }
 
-    private static void scan(File root, File f, File hd, boolean run, File backup, int[] c) throws Exception {
+    private static void scan(File root, File f, File hd, boolean run, File backup, int[] c,
+            java.util.Set<File> used) throws Exception {
         File[] kids = f.listFiles();
         if (kids != null) {
             for (File k : kids) {
                 if (k.equals(hd)) {
                     continue;
                 }
-                scan(root, k, hd, run, backup, c);
+                scan(root, k, hd, run, backup, c, used);
             }
             return;
         }
@@ -61,6 +67,11 @@ public final class HdApply {
         if (HdMark.scale(orig, 0, orig.length) > 1) {
             c[3]++;
             return; // da la ban HD
+        }
+        String path = root.toURI().relativize(f.toURI()).getPath();
+        // anh bang mau trong ani/ co the bi game doi mau luc chay (file .pl): ban HD khong con bang mau nen giu anh goc
+        if (path.startsWith("ani/") && orig.length > 25 && orig[25] == 3) {
+            return;
         }
         BufferedImage b = ImageIO.read(new ByteArrayInputStream(orig));
         if (b == null) {
@@ -86,15 +97,14 @@ public final class HdApply {
         int k = hi.getWidth() / a.getWidth();
         if (run) {
             if (backup != null) {
-                String rel = root.toURI().relativize(f.toURI()).getPath();
-                File bf = new File(backup, rel);
+                File bf = new File(backup, path);
                 bf.getParentFile().mkdirs();
                 Files.copy(f.toPath(), bf.toPath(), StandardCopyOption.REPLACE_EXISTING);
             }
             ByteArrayOutputStream o = new ByteArrayOutputStream();
             o.write(HdMark.addScale(hb, k));
             Files.write(f.toPath(), o.toByteArray());
-            Files.delete(h.toPath()); // anh HD da nam o vi tri goc, bo ban trung trong hd\\
+            used.add(h); // anh HD da nam o vi tri goc, se bo ban trung trong hd\\
         }
         c[2]++;
     }

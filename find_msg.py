@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Tim trong classes.jar cac ham cua game dung ma goi 14001..14009 (hoac so khac), roi in MA NGUON da dich nguoc de gui cho Claude.
+Tim trong classes.jar cac ham cua game dung ma goi 14001..14009 (hoac so khac), roi in MA NGUON da dich nguoc.
 Can: JDK (javap trong PATH), Python 3.
   python find_msg.py bytecode\\classes.jar            -> ghi find_msg_out.txt
   python find_msg.py bytecode\\classes.jar 14001 14004 14007

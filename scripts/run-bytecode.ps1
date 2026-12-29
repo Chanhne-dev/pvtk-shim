@@ -28,6 +28,7 @@ param(
   [switch]$HdDump,             # xuat anh game ra ~/.pvtk/hd/src de AI phong to (xem scripts\upscale-assets.ps1)
   [switch]$NoHd,               # khong dung anh HD
   [string]$HdDir = "",         # thu muc HD (mac dinh ~/.pvtk/hd)
+  [string]$Icon = "",           # icon cua so (mac dinh resources\icon.png)
   [switch]$Reconvert,
   [switch]$NoVerify,
   [switch]$Debug
@@ -114,5 +115,18 @@ if ($FontMin -gt 0) { $hdOpts += "-Dpvtk.fontmin=$FontMin" }
 if ($FontFile -ne "") { $hdOpts += "-Dpvtk.fontfile=$FontFile" }
 if ($NoHd) { $hdOpts += "-Dpvtk.hd=false" }
 if ($HdDir -ne "") { $hdOpts += "-Dpvtk.hddir=$HdDir" }
+# uu tien anh HD trong resources\hd; anh nao khong co ban HD thi dung anh thuong
+$resHd = Join-Path $res "hd"
+$hdCount = @(Get-ChildItem $resHd -Filter *.png -ErrorAction SilentlyContinue).Count
+if (-not $NoHd -and $hdCount -gt 0) {
+  "hd" | Set-Content -Path (Join-Path $resHd "hd.marker") -Encoding ASCII
+  Write-Host "Anh HD: $hdCount anh trong resources\hd"
+} elseif (-not $NoHd) {
+  Write-Host "Khong co anh HD trong resources\hd (dung anh thuong / anh HD cu trong .pvtk\hd\out neu co)"
+}
+if ($Icon -eq "") { $Icon = Join-Path $RepoRoot "resources\icon.png" }
+if (Test-Path -LiteralPath $Icon) { $hdOpts += "-Dpvtk.icon=$Icon" } else { Write-Host "Khong thay icon: $Icon" }
+$verFile = Join-Path $RepoRoot "VERSION"
+if (Test-Path $verFile) { $hdOpts += "-Dpvtk.version=$((Get-Content $verFile -TotalCount 1).Trim())" }
 & java @jvmExtra @hdOpts "-Dfile.encoding=UTF-8" "-Dpvtk.width=$Width" "-Dpvtk.height=$Height" "-Dpvtk.scale=$Scale" $(if ($FontScale -gt 0) { "-Dpvtk.fontscale=$FontScale" }) "-Dpvtk.debug=$dbg" `
   -cp "$outShim;$jar;$res" com.pvtk.desktop.Main 2>&1 | ForEach-Object { "$_" } | Tee-Object -FilePath $log

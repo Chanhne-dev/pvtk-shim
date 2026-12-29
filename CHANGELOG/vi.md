@@ -2,61 +2,62 @@
 
 [English](en.md) | [中文](zh.md) | [README](../README.vi.md)
 
-Phiên bản đánh số theo "Bản" nội bộ (11 → 41).
+Nhật ký theo **số commit của nhánh main** (PVTK_1, commit hiện tại là 7). Thay đổi mới được ghi từng dòng dưới mục "Commit 8 (đang soạn)"; khi bạn yêu cầu viết commit thì mục này trở thành commit 8 và dòng mới bắt đầu mục commit 9. Số "Bản" là số nội bộ cũ.
 
-## Mới nhất
-- Bản 41: `scripts\build-release.ps1` tạo bộ phát hành gắn nhãn (mặc định `PVTK_1`): jar, exe (zip), Setup.exe, SHA256.
-- Bản 40: hai tùy chọn mới ở **Option** (mặc định BẬT): hộp thoại "Hãy đợi..." chờ quá 10 giây thì báo "Tính năng chưa khả dụng" và thoát chờ; Form "Vận hành lỗi" bị chặn, báo "Tính năng chưa khả dụng" và giữ nguyên màn hình trước. Lưu ở `~/.pvtk/guard.properties`.
-- Bản 39: menu Option gọn hơn (chữ 11px); thêm nút **A-/A+** trên thanh menu và mục Giảm/Tăng/Mặc định cỡ chữ; **Option → Font chữ...** chọn font hệ thống hoặc file .ttf/.otf ngay khi đang chạy (lưu ở `~/.pvtk/font.properties`).
-- Bản 38: sửa hình vỡ nét: bộ đệm cảnh lớn của game được vẽ ở độ phân giải cao (`pvtk.offrender`) rồi mới thu nhỏ lên màn hình, và phóng to bằng nội suy mượt thay vì lấy điểm gần nhất. README liệt kê toàn bộ lệnh.
-- Bản 37: `scripts\apply-hd.ps1` thay hẳn PNG gốc trong `resources\` bằng bản HD (xem trước, `-Run` để thực hiện, tự sao lưu). Shim nhận PNG HD qua chunk đánh dấu và giữ kích thước logic cũ (thêm `HdApply`, `HdMark`).
-- Bản 36: ảnh HD đã phóng to lưu trong `resources\hd\` (trước là `%USERPROFILE%\.pvtk\hd\out`); ảnh cũ được tự nhập vào, `extract-apk.ps1` giữ lại `hd\`, `build-dist.ps1` đóng gói cùng tài nguyên.
-- Bản 35: sắp xếp lại thư mục: `CHANGELOG/` chứa nhật ký cập nhật, `scripts/` chứa các file `.ps1` (chạy từ thư mục gốc: `.\scripts\run-bytecode.ps1`).
-- Bản 34: cửa sổ tự co vừa màn hình (hết tràn khi `-Scale 1.5`); `-Scale auto` chọn cỡ lớn nhất vừa màn hình.
-- Bản 33: ảnh HD được thu nhỏ bằng lọc chất lượng cao (trung bình vùng, alpha nhân sẵn) thay vì thu nhỏ thẳng gây răng cưa và viền đen.
-- Bản 32: ký tự thiếu trong font tùy chỉnh tự dùng font hệ thống (hết ô vuông ở "Máy chủ"); thêm `-FontMin` (cỡ chữ tối thiểu).
-- Bản 31: đổi font toàn bộ game: `-Font <tên>` hoặc `-FontFile <ttf/otf>`; `scripts\build-dist.ps1 -FontFile` đóng gói font vào exe/jar.
-- Bản 30: `scripts\upscale-assets.ps1 -FromResources` xuất sẵn mọi `.png` trong `resources\` để AI phóng to, không cần chơi game (thêm `HdExport`).
-- Bản 29: mặc định đổi thành 480x720, `-Scale 1` (trước là 480x320, Scale 2 làm một số nút không hiện).
-- Bản 28: chọn server chuyển vào menu **Option** (ẩn mặc định): *Option → IP server* để chọn, *Option → Edit IP...* để thêm/xoá IP tùy chỉnh.
-- Bản 27: vẽ ở độ phân giải thật (`-Render`, mặc định theo `-Scale`): chữ vector sắc nét, hình vẽ mượt. Ảnh/icon HD bằng AI: `-HdDump` xuất ảnh, `scripts\upscale-assets.ps1` phóng to bằng Real-ESRGAN, game và `scripts\build-dist.ps1` tự dùng/đóng gói ảnh HD (`-NoHd` để tắt).
-- Bản 26: thanh chọn server ở đầu cửa sổ: Server chính (123.30.142.219 cố định) hoặc IP tùy chỉnh (`IP` hoặc `IP:cổng`). Lưu ở `~/.pvtk/server.properties`, đặt trước bằng `-Dpvtk.server`. Chỉ áp dụng cho kết nối mới.
-- Tách tài liệu: `README` riêng từng ngôn ngữ, `docs/` riêng từng ngôn ngữ, nhật ký cập nhật riêng từng ngôn ngữ.
-- Đóng gói: `scripts\build-dist.ps1` tạo `pvtk.jar` và `PvtkShim.exe` chứa toàn bộ code và tài nguyên game. `Main` ghi `%USERPROFILE%\.pvtk\crash.log` và hiện hộp thoại khi thiếu dữ liệu.
-- `scripts\extract-apk.ps1`: trích xuất `data\`, `resources\`, `bytecode\classes.jar` từ APK (thay `setup.ps1`).
-- Các thư mục `data\`, `resources\`, `bytecode\`, `tools\` để trống, chỉ có ghi chú. `.gitignore` chặn tài sản game.
-- Không build tự động trên GitHub: đã xóa workflow, build trên máy rồi `gh release create`.
-- `scripts\cleanup.ps1`: xem trước, `-Run` chuyển vào Thùng rác. Đã xóa `apply.ps1`, `build-run.ps1`, `fix-jadx.ps1`, `fix-worker.ps1`, `pom.xml`.
-- VS Code: `.vscode/settings.json` thêm `bytecode/classes.jar` vào `referencedLibraries`, hết lỗi không phân giải được `GameListener`, `GooglePayListener`, `CameraListener`.
+## Commit 8 (đang soạn)
 
-## Bản 19
-- Cỡ chữ tự động giảm (`base^0.6`); thêm tham số `-FontScale`.
+## Commit 7 (v35.5.0)
+- Đổi cách ghi nhật ký: theo số commit, thay đổi mới ghi từng dòng dưới mục đang soạn.
+- Đồng bộ `en.md`, `zh.md` theo định dạng mới; xóa `CHANGELOG.md` ở gốc (dư thừa).
+- README (gốc, vi, en, zh) liệt kê toàn bộ lệnh, thêm `build-release.ps1` và `find_msg.py`; bỏ tham số `pvtk.waitguard`/`runguard`/`waitsecs` (không có trong mã).
+- Tên app là **Phong Vân Truyền Kỳ 1** (tiêu đề cửa sổ, hộp thoại, lối tắt, trình cài đặt); file exe là `PhongVanTruyenKy1.exe`.
+- Icon app lấy từ `resources\icon.png` cho cửa sổ, exe và Setup (`-Icon` để đổi; thêm `IcoMaker`).
+- `build-release.ps1` tạo `PhongVanTruyenKy1-Setup-Windows10-x64.exe` bằng Inno Setup 6.3+ (Windows 10 x64 trở lên), bỏ đường WiX.
+- `run-bytecode.ps1` ưu tiên ảnh HD trong `resources\hd\`, ảnh nào không có thì dùng ảnh thường; bản build mặc định kèm ảnh HD (`-NoHd` để bỏ).
+- `.gitignore` chặn `release/**/*.exe`.
+- Sửa nút/khung bị hắt sáng: `Image.createImage(w, h)` tạo ảnh trong suốt như bản Android gốc (trước đây tô trắng).
+- Menu **Option** gồm **IP** (IP chính, IP đã thêm, Edit IP...), **Advanced** (F11, F12, mở thư mục dữ liệu) và **Info** (phiên bản, GitHub, kiểm tra cập nhật); menu **View** gồm cỡ chữ và font. Bỏ nút A-/A+.
+- Kiểm tra cập nhật theo tag release `pvtk1-vX.Y.Z`; số phiên bản lấy từ file `VERSION`.
+- Thêm `scripts\publish-release.ps1` để đưa bản mới lên GitHub Releases.
+- Dữ liệu người chơi lưu ở `userdata` cạnh exe/jar (`-Dpvtk.home` để đổi); lần đầu tự chép từ `~/.pvtk`. Chạy từ mã nguồn hoặc thư mục không ghi được vẫn dùng `~/.pvtk`.
+- Setup cài cho riêng người dùng (`%LOCALAPPDATA%\Programs`), không đóng gói `userdata`; build lại không xóa `userdata` trong `dist\`.
+- Phiên bản `35.5.0`; `build-release.ps1` in nội dung `SHA256.txt`, `publish-release.ps1` chèn SHA256 vào ghi chú release.
+- `build-release.ps1` tự tìm Inno Setup qua registry (cài ở ổ bất kỳ), thêm `-Iscc`.
+- Bản build thay ảnh thường bằng ảnh HD (không giữ cả hai); `resources\` không đổi. Ảnh bảng màu trong `ani\` được giữ để game vẫn đổi màu được; `-KeepOriginal` để giữ như cũ.
 
-## Bản 18 (chữ nét hơn)
-- `Config.FONT_SCALE` tự động theo độ phân giải; chỉnh tay bằng `-Dpvtk.fontscale`.
-- Nội suy bicubic/bilinear khi tỉ lệ lẻ hoặc thu nhỏ; tỉ lệ nguyên giữ pixel nét.
-- Khuyên dùng `-Scale 1`, ví dụ `-Width 540 -Height 960 -Scale 1`.
+## Commit 6 (`7fac128`: gỡ file nén phát hành khỏi kho mã)
+- `.gitignore` chặn `release/*.zip` và `release/**/*.zip`.
 
-## Bản 17
-- Sửa gốc lỗi ảnh và hoạt ảnh nhân vật: `BufferedInputStream.skip` có thể bỏ qua ít byte hơn yêu cầu. Thêm `GameLoader` (tắt bằng `-Dpvtk.loader=false`).
-- `Graphics.drawRegion`: vùng nguồn nằm ngoài ảnh được cắt lặng lẽ như Android.
+## Commit 5 (`8e4916a`: bộ phát hành PVTK_1, gồm Bản 38 → 41)
+- `scripts\build-release.ps1` tạo bộ phát hành gắn nhãn (mặc định `PVTK_1`) trong `release\`: jar, exe (zip), Setup.exe (Inno Setup 6 hoặc WiX), `SHA256.txt`; `-Tag` đổi nhãn, `-Apk` chép kèm APK gốc, `-NoSetup` bỏ Setup.exe.
+- **Option → Giảm/Tăng/Mặc định cỡ chữ** và nút **A-/A+** trên thanh menu; menu Option gọn hơn (chữ 11px).
+- **Option → Font chữ...**: chọn font hệ thống hoặc file `.ttf`/`.otf` ngay khi đang chạy (lưu ở `~/.pvtk/font.properties`).
+- Sửa hình vỡ nét: bộ đệm cảnh lớn được vẽ ở độ phân giải cao (`pvtk.offrender`) rồi mới thu nhỏ, phóng to bằng nội suy mượt.
+- README liệt kê toàn bộ lệnh; sắp xếp lại thư mục `fonts\`.
+- Bản 40 (hộp thoại "Hãy đợi..." quá 10 giây, chặn Form "Vận hành lỗi", `guard.properties`): có trong nhật ký cũ nhưng **mã không có trong commit này**.
 
-## Bản 16
-- Ảnh lỗi in 24 byte đầu và lý do, lưu vào `~/.pvtk/badimg/*.bin`; tự bỏ phần header thừa trước PNG/JPEG/GIF.
-- Ví dụ HD: `-Width 720 -Height 1280 -Scale 0.75`.
+## Commit 4 (`c51a030`: Bản 37)
+- `scripts\apply-hd.ps1` thay PNG gốc trong `resources\` bằng bản HD (xem trước, `-Run` để thực hiện, tự sao lưu).
+- Shim nhận PNG HD qua chunk đánh dấu và giữ kích thước logic cũ (thêm `HdApply`, `HdMark`).
 
-## Bản 15
-- `DedupStream`: stack trace lặp chỉ in một lần (tắt bằng `-Dpvtk.dedup=false`).
-- `-Enjarify` (chuyển dex sang jar chính xác hơn dex2jar với try/catch) và `-Diag`.
+## Commit 3 (`27f7b8f`: Bản 36)
+- Ảnh HD lưu trong `resources\hd\` (trước là `%USERPROFILE%\.pvtk\hd\out`); ảnh cũ được tự nhập vào.
+- `extract-apk.ps1` không xóa `hd\`; `build-dist.ps1` đóng gói ảnh HD cùng tài nguyên.
 
-## Bản 14: chạy bytecode gốc
-- Thay mã jadx (có thể sai logic) bằng `classes.dex` chuyển sang jar. Đã đối chiếu 2164 tham chiếu hàm/field với shim.
+## Commit 2 (`ebb0ec2`: Bản 25 → 35)
+- Tách tài liệu: `README`, `docs\` và nhật ký cập nhật riêng từng ngôn ngữ (vi, en, zh).
+- Chọn server: chính (`123.30.142.219`) hoặc IP tùy chỉnh trong **Option → IP server** / **Edit IP...**; lưu ở `~/.pvtk/server.properties`, đặt trước bằng `-Dpvtk.server`.
+- Vẽ ở độ phân giải thật (`-Render`): chữ vector sắc nét, hình vẽ mượt.
+- Ảnh HD bằng AI: `-HdDump` xuất ảnh, `upscale-assets.ps1` phóng to bằng Real-ESRGAN (`-FromResources` xuất PNG không cần chơi); thu nhỏ bằng lọc chất lượng cao; `-NoHd` để tắt.
+- Đổi font: `-Font`, `-FontFile` (đóng gói được vào exe/jar), `-FontMin`; ký tự thiếu tự dùng font hệ thống.
+- Mặc định 480x720, `-Scale 1`; cửa sổ tự co vừa màn hình, thêm `-Scale auto`.
+- Chuyển các file `.ps1` vào `scripts\`.
 
-## Bản 13
-- Bỏ `break;` thừa trong `com.hz.net.OutPut.run()` (luồng gửi thoát sớm). Thuộc đường jadx cũ.
-
-## Bản 12
-- Socket theo ngữ nghĩa MIDP: đóng stream không đóng kết nối, chỉ `SocketConnection.close()` mới đóng.
-
-## Bản 11
-- Log mạng với `-Debug`: `SEND`/`RECV`, kết nối, EOF, lỗi đọc/ghi.
+## Commit 1 (`6ee22e6`: v35.0.0.261217, gồm Bản 11 → 24)
+- Shim Java2D/Swing thay `javax.microedition.*` và `com.lori.*`, chạy bytecode gốc (dex → jar bằng enjarify hoặc dex2jar) thay cho mã jadx; thêm `-Diag`.
+- Mạng: log `SEND`/`RECV` với `-Debug`; socket theo MIDP (đóng stream không đóng kết nối); sửa luồng gửi thoát sớm trên đường jadx cũ.
+- Sửa lỗi ảnh và hoạt ảnh nhân vật (`GameLoader` làm `skip` bỏ qua đủ byte); `drawRegion` cắt vùng ngoài ảnh như Android.
+- Ảnh lỗi được ghi log, lưu vào `~/.pvtk/badimg` và tự bỏ header thừa; stack trace lặp chỉ in một lần.
+- Chữ nét hơn: cỡ chữ tự động theo độ phân giải, `-FontScale`, nội suy bicubic/bilinear.
+- Gom dự án thành một thư mục: `extract-apk.ps1`, `cleanup.ps1`, `build-dist.ps1` (JAR + EXE độc lập, ghi `crash.log` và hiện hộp thoại khi lỗi).
+- Repo không chứa dữ liệu game (thư mục trống kèm ghi chú); build trên máy rồi `gh release create`; thêm cấu hình VS Code.
