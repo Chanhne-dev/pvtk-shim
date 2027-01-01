@@ -74,6 +74,9 @@ public final class HdApply {
             return;
         }
         BufferedImage b = ImageIO.read(new ByteArrayInputStream(orig));
+        if (b != null && HdStore.isTile(b.getWidth(), b.getHeight())) {
+            return; // manh ghep nho: giu anh goc de khong bi soc
+        }
         if (b == null) {
             return;
         }

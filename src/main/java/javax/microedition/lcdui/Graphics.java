@@ -311,7 +311,11 @@ public class Graphics {
      * vung nguon HD = vung logic * he so; ket qua van chiem dung w x h don vi logic.
      */
     private void blit(Image src, int xs, int ys, int w, int h, int transform, int dx, int dy) {
-        BufferedImage hd = src.drawSource(rs);
+        // manh nho cat tu tam anh lon (nen, khung ghep): AI phong to ca tam lam mau lan qua mep manh -> soc,
+        // nen ve tu anh goc (getBufferedImage)
+        boolean tile = src.hd() != null && (w < src.getWidth() || h < src.getHeight())
+                && com.pvtk.desktop.HdStore.isTile(w, h);
+        BufferedImage hd = tile ? null : src.drawSource(rs);
         BufferedImage use = hd != null ? hd : src.getBufferedImage();
         double kx = use.getWidth() / (double) src.getWidth();
         double ky = use.getHeight() / (double) src.getHeight();

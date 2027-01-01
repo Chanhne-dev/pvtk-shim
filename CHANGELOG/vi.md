@@ -2,10 +2,22 @@
 
 [English](en.md) | [中文](zh.md) | [README](../README.vi.md)
 
-Nhật ký theo **số commit của nhánh main** (PVTK_1, commit hiện tại là 7). Thay đổi mới được ghi từng dòng dưới mục "Commit 8 (đang soạn)"; khi bạn yêu cầu viết commit thì mục này trở thành commit 8 và dòng mới bắt đầu mục commit 9. Số "Bản" là số nội bộ cũ.
+Nhật ký theo **số commit của nhánh main** (PVTK_1, commit hiện tại là 9). Thay đổi mới được ghi từng dòng dưới mục "Commit 10 (đang soạn)"; khi bạn yêu cầu viết commit thì mục này trở thành commit 10 và dòng mới bắt đầu mục commit 11. Số "Bản" là số nội bộ cũ.
 
-## Commit 8 (đang soạn)
-- `README.md` có link tải PVTK 1 (v35.5.0) và PVTK 2 (v1.4.0) ở đầu trang.
+## Commit 10 (đang soạn)
+
+## Commit 9 (v35.6.0)
+- Tăng phiên bản lên `35.6.0`, cập nhật link tải.
+- Trình quản lý phiên (`run-bytecode.ps1 -Manager`): mở nhiều game từ ngoài với server và tài khoản chỉ định, mỗi phiên một ID, điều khiển riêng hoặc chung; thêm `/api/login/start`.
+- API chiến đấu: trạng thái trận, kỹ năng, đánh, dùng kỹ năng/vật phẩm, bỏ chạy, tự đánh (`/api/combat/...`, `GameApi.combat()`).
+- API điều khiển nhân vật: di chuyển, mở túi đồ, mặc/tháo/dùng/bán vật phẩm, NPC (`/api/game/...` và `GameApi` cho plugin); tài liệu `docs/API.md`.
+- Thêm khung API cục bộ cho plugin (đăng nhập, tài khoản, di chuyển, chiến đấu, cày, nuôi acc), mặc định tắt; chưa kèm tính năng nào. Xem `docs/API.md`.
+- Số KNB, Lá, Bạc (khung nhân vật, bảng tiền, màn quốc gia) có dấu chấm ngăn hàng nghìn; từ 1 triệu trở lên rút gọn dạng `1.23m`.
+- Sửa nền/khung bị sọc dọc khi dùng ảnh HD: mảnh ảnh có cạnh ngắn từ 32px trở xuống (kể cả cắt từ tấm ảnh lớn) vẽ bằng ảnh gốc (`-Dpvtk.hdtile` để đổi, 0 = tắt).
+- Server không trả lời quá 15 giây (trước là 90–180 giây): tắt hộp "Hãy đợi...", quay về màn trước và báo "Server không phản hồi" bằng hộp thông báo của game; chỉnh số giây (3–180, hoặc như game gốc) tại **Option → Thời gian chờ server**, áp dụng ngay.
+
+## Commit 8 (`59d5bcc`: README, bảng link tải)
+- `README.md` có bảng link tải PVTK 1 (v35.5.0) và PVTK 2 (v1.4.0) ở đầu trang.
 
 ## Commit 7 (v35.5.0)
 - Đổi cách ghi nhật ký: theo số commit, thay đổi mới ghi từng dòng dưới mục đang soạn.

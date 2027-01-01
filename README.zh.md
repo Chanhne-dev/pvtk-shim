@@ -66,6 +66,8 @@ python find_msg.py bytecode\classes.jar 14001 14004
 | `pvtk.fontscale` `pvtk.fontmin` `pvtk.font` `pvtk.fontfile` | font |
 | `pvtk.smooth` `pvtk.imgsmooth` | interpolation |
 | `pvtk.hd` `pvtk.hddump` `pvtk.hddir` | HD images |
+| `pvtk.waitsecs` | 15 (3–180, 0 = off), Option menu |
+| `pvtk.hdtile` | 32 (0 = off) |
 | `pvtk.server` | `IP[:port]` |
 | `pvtk.loader` `pvtk.dedup` `pvtk.debug` | `false` / `true` |
 

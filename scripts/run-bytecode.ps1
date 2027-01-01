@@ -29,6 +29,9 @@ param(
   [switch]$NoHd,               # khong dung anh HD
   [string]$HdDir = "",         # thu muc HD (mac dinh ~/.pvtk/hd)
   [string]$Icon = "",           # icon cua so (mac dinh resources\icon.png)
+  [switch]$Api,                 # bat API cuc bo cho plugin (xem docs\API.md)
+  [int]$ApiPort = 0,
+  [switch]$Manager,             # chay trinh quan ly nhieu phien game (xem docs\API.md)
   [switch]$Reconvert,
   [switch]$NoVerify,
   [switch]$Debug
@@ -126,7 +129,9 @@ if (-not $NoHd -and $hdCount -gt 0) {
 }
 if ($Icon -eq "") { $Icon = Join-Path $RepoRoot "resources\icon.png" }
 if (Test-Path -LiteralPath $Icon) { $hdOpts += "-Dpvtk.icon=$Icon" } else { Write-Host "Khong thay icon: $Icon" }
+if ($Api) { $hdOpts += "-Dpvtk.api=true" }
+if ($ApiPort -gt 0) { $hdOpts += "-Dpvtk.apiport=$ApiPort" }
 $verFile = Join-Path $RepoRoot "VERSION"
 if (Test-Path $verFile) { $hdOpts += "-Dpvtk.version=$((Get-Content $verFile -TotalCount 1).Trim())" }
 & java @jvmExtra @hdOpts "-Dfile.encoding=UTF-8" "-Dpvtk.width=$Width" "-Dpvtk.height=$Height" "-Dpvtk.scale=$Scale" $(if ($FontScale -gt 0) { "-Dpvtk.fontscale=$FontScale" }) "-Dpvtk.debug=$dbg" `
-  -cp "$outShim;$jar;$res" com.pvtk.desktop.Main 2>&1 | ForEach-Object { "$_" } | Tee-Object -FilePath $log
+  -cp "$outShim;$jar;$res" $(if ($Manager) { "com.pvtk.api.SessionManager" } else { "com.pvtk.desktop.Main" }) 2>&1 | ForEach-Object { "$_" } | Tee-Object -FilePath $log

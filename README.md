@@ -4,7 +4,7 @@
 
 | Game | Version | Setup (Windows) | Portable | JAR | Checksum | Release |
 |---|---|---|---|---|---|---|
-| Phong Vân Truyền Kỳ 1 | 35.5.0 | [⬇ Setup](https://github.com/Chanhne-dev/pvtk-shim/releases/download/pvtk1-v35.5.0/PhongVanTruyenKy1-Setup-Windows10-x64.exe) | [ZIP](https://github.com/Chanhne-dev/pvtk-shim/releases/download/pvtk1-v35.5.0/PVTK_1-win64.zip) | [JAR](https://github.com/Chanhne-dev/pvtk-shim/releases/download/pvtk1-v35.5.0/PVTK_1.jar) | [SHA256](https://github.com/Chanhne-dev/pvtk-shim/releases/download/pvtk1-v35.5.0/SHA256.txt) | [pvtk1-v35.5.0](https://github.com/Chanhne-dev/pvtk-shim/releases/tag/pvtk1-v35.5.0) |
+| Phong Vân Truyền Kỳ 1 | 35.6.0 | [⬇ Setup](https://github.com/Chanhne-dev/pvtk-shim/releases/download/pvtk1-v35.6.0/PhongVanTruyenKy1-Setup-Windows10-x64.exe) | [ZIP](https://github.com/Chanhne-dev/pvtk-shim/releases/download/pvtk1-v35.6.0/PVTK_1-win64.zip) | [JAR](https://github.com/Chanhne-dev/pvtk-shim/releases/download/pvtk1-v35.6.0/PVTK_1.jar) | [SHA256](https://github.com/Chanhne-dev/pvtk-shim/releases/download/pvtk1-v35.6.0/SHA256.txt) | [pvtk1-v35.6.0](https://github.com/Chanhne-dev/pvtk-shim/releases/tag/pvtk1-v35.6.0) |
 | Phong Vân Truyền Kỳ 2 | 1.4.0 | [⬇ Setup](https://github.com/Chanhne-dev/pvtk-shim/releases/download/v1.4.0/PVTK-2-1.4.0-setup.exe) | [ZIP](https://github.com/Chanhne-dev/pvtk-shim/releases/download/v1.4.0/PVTK-2-1.4.0-windows.zip) | [JAR](https://github.com/Chanhne-dev/pvtk-shim/releases/download/v1.4.0/PVTK-2-1.4.0.jar) | [SHA256](https://github.com/Chanhne-dev/pvtk-shim/releases/download/v1.4.0/SHA256SUMS.txt) | [v1.4.0](https://github.com/Chanhne-dev/pvtk-shim/releases/tag/v1.4.0) |
 
 Tất cả bản phát hành / All releases / 全部版本: [https://github.com/Chanhne-dev/pvtk-shim/releases](https://github.com/Chanhne-dev/pvtk-shim/releases)
@@ -48,7 +48,7 @@ Run from the repo root. Parameters are described in the per-language READMEs.
 # run
 .\scripts\run-bytecode.ps1 [-Width 480] [-Height 720] [-Scale 1|auto] [-Render 1..4]
     [-FontScale <n>] [-FontMin <px>] [-Font <name>] [-FontFile <ttf|otf>]
-    [-HdDump] [-NoHd] [-HdDir <dir>] [-Icon <png>] [-Debug] [-Diag] [-NoVerify] [-Reconvert]
+    [-HdDump] [-NoHd] [-HdDir <dir>] [-Icon <png>] [-Api] [-ApiPort <n>] [-Manager] [-Debug] [-Diag] [-NoVerify] [-Reconvert]
     [-Dest <dir>] [-Dex <file>] [-Dex2Jar <dir>] [-Enjarify <dir>]
 
 # HD images (run run-bytecode.ps1 once first)
@@ -61,7 +61,7 @@ Run from the repo root. Parameters are described in the per-language READMEs.
     [-FontScale] [-FontMin] [-Font] [-FontFile] [-HdDir] [-NoHd] [-KeepOriginal] [-Icon <png>]
 .\scripts\build-release.ps1 [-Iscc <dir>] [-Tag PVTK_1] [-Apk <file>] [-NoSetup] [-Width] [-Height] [-Scale] [-Render]
     [-FontScale] [-FontMin] [-Font] [-FontFile] [-NoHd] [-Icon <png>]
-.\scripts\publish-release.ps1 [-Publish] [-Notes <text>] [-NoHd]    # version from the VERSION file
+.\scripts\publish-release.ps1 [-Publish] [-Notes <text>] [-NoHd] [-KeepOriginal]    # version from the VERSION file
 java -jar dist\pvtk.jar
 
 # tools

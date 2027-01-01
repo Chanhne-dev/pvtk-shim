@@ -180,6 +180,7 @@ final class DesktopScreen {
 
         option.add(ipMenu);
         option.add(advanced);
+        option.add(waitMenu());
         option.add(menuItem("Info...", new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent e) {
                 com.pvtk.desktop.InfoDialog.show(frame);
@@ -218,6 +219,71 @@ final class DesktopScreen {
         bar.add(option);
         bar.add(view);
         return bar;
+    }
+
+    /** Option -> Thoi gian cho server: so giay truoc khi bo hop "Hay doi..." va bao loi. */
+    private javax.swing.JMenu waitMenu() {
+        final javax.swing.JMenu menu = small(new javax.swing.JMenu("Thời gian chờ server"));
+        menu.addMenuListener(new javax.swing.event.MenuListener() {
+            public void menuSelected(javax.swing.event.MenuEvent e) {
+                fillWaitMenu(menu);
+            }
+
+            public void menuDeselected(javax.swing.event.MenuEvent e) {
+            }
+
+            public void menuCanceled(javax.swing.event.MenuEvent e) {
+            }
+        });
+        fillWaitMenu(menu);
+        return menu;
+    }
+
+    private void fillWaitMenu(javax.swing.JMenu menu) {
+        menu.removeAll();
+        int now = com.pvtk.desktop.ServerWait.seconds();
+        boolean listed = false;
+        for (final int s : new int[] {3, 5, 10, 15, 20, 30, 60, 0}) {
+            listed |= s == now;
+            menu.add(waitItem(s == 0 ? "Như game gốc (90–180 giây)" : s + " giây", s, s == now));
+        }
+        if (!listed) {
+            menu.add(waitItem(now + " giây", now, true));
+        }
+        menu.addSeparator();
+        menu.add(menuItem("Nhập số giây...", new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                showWaitDialog();
+                panel.requestFocusInWindow();
+            }
+        }));
+    }
+
+    private javax.swing.JMenuItem waitItem(String text, final int seconds, boolean selected) {
+        javax.swing.JRadioButtonMenuItem item = small(new javax.swing.JRadioButtonMenuItem(text, selected));
+        item.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                com.pvtk.desktop.ServerWait.setSeconds(seconds);
+            }
+        });
+        return item;
+    }
+
+    private void showWaitDialog() {
+        int now = com.pvtk.desktop.ServerWait.seconds();
+        int min = com.pvtk.desktop.ServerWait.MIN;
+        int max = com.pvtk.desktop.ServerWait.MAX;
+        String text = javax.swing.JOptionPane.showInputDialog(frame, "Số giây chờ server (" + min + "–" + max + "):",
+                String.valueOf(now == 0 ? com.pvtk.desktop.ServerWait.DEFAULT : now));
+        if (text == null) {
+            return;
+        }
+        try {
+            // ngoai khoang thi keo ve gan nhat; khong phai so thi giu nguyen
+            com.pvtk.desktop.ServerWait.setSeconds(Math.max(min, Integer.parseInt(text.trim())));
+        } catch (NumberFormatException e) {
+            com.pvtk.desktop.Debug.warn("So giay khong hop le: " + text);
+        }
     }
 
     private javax.swing.JMenuItem menuItem(String text, java.awt.event.ActionListener l) {

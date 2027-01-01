@@ -110,8 +110,19 @@ public final class HdStore {
         }
     }
 
+    /**
+     * Anh co canh ngan <= -Dpvtk.hdtile (mac dinh 32, 0 = tat) la manh ghep nen/khung: AI phong to tung manh lam
+     * lech mau o mep, ghep lien nhau thanh soc. Cac anh nay luon dung ban goc.
+     */
+    public static boolean isTile(int w, int h) {
+        return Math.min(w, h) <= Integer.getInteger("pvtk.hdtile", 32);
+    }
+
     /** Anh HD tuong ung (boi so nguyen cua w x h) hoac null. */
     public static BufferedImage lookup(String key, int w, int h) {
+        if (isTile(w, h)) {
+            return null;
+        }
         BufferedImage hd;
         synchronized (CACHE) {
             if (MISS.contains(key)) {

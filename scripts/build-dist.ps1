@@ -130,7 +130,7 @@ if ($FontScale -gt 0) { $opts += "-Dpvtk.fontscale=$FontScale" }
 if ($Render -gt 0) { $opts += "-Dpvtk.render=$Render" }
 if ($FontMin -gt 0) { $opts += "-Dpvtk.fontmin=$FontMin" }
 if ($Font -ne "") { $opts += "-Dpvtk.font=$Font" }
-$mods = "java.base,java.desktop,java.logging,java.xml,java.naming,java.management,java.prefs,jdk.unsupported"
+$mods = "java.base,java.desktop,java.logging,java.xml,java.naming,java.management,java.prefs,jdk.unsupported,jdk.httpserver"
 # HTTPS toi GitHub (kiem tra cap nhat) can jdk.crypto.ec tren JDK cu
 if (& java --list-modules | Select-String "^jdk\.crypto\.ec") { $mods += ",jdk.crypto.ec" }
 $a = @("--type", "app-image", "--name", "PhongVanTruyenKy1", "--app-version", $Version,

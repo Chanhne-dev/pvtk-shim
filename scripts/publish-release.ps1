@@ -10,6 +10,7 @@ param(
   [string]$Notes = "",
   [switch]$Publish,
   [switch]$NoHd,
+  [switch]$KeepOriginal,
   [string]$Iscc = ""
 )
 $ErrorActionPreference = "Stop"
@@ -30,6 +31,7 @@ if (gh release list --limit 100 --json tagName --jq ".[].tagName" | Where-Object
 
 $a = @{}
 if ($NoHd) { $a.NoHd = $true }
+if ($KeepOriginal) { $a.KeepOriginal = $true }
 if ($Iscc -ne "") { $a.Iscc = $Iscc }
 & (Join-Path $PSScriptRoot "build-release.ps1") @a
 if ($LASTEXITCODE -ne 0) { exit 1 }

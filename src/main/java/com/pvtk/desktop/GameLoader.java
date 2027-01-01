@@ -46,6 +46,15 @@ public final class GameLoader extends ClassLoader {
                 if (b == null) {
                     return super.loadClass(name, resolve);
                 }
+                if (name.equals(ServerWait.CLASS_NAME)) {
+                    b = ServerWait.patch(b, this);
+                }
+                if (name.equals(MoneyText.CLASS_NAME)) {
+                    b = MoneyText.patch(b);
+                }
+                if (name.equals(com.pvtk.api.GameThread.CLASS_NAME)) {
+                    b = com.pvtk.api.GameThread.patch(b);
+                }
                 c = defineClass(name, b, 0, b.length);
             }
             if (resolve) {

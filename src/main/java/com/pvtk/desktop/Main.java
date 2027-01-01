@@ -32,6 +32,7 @@ public final class Main {
             loader = new GameLoader(loader);
         }
         gameLoader = loader;
+        com.pvtk.api.ApiServer.startIfEnabled(loader);
         Thread.currentThread().setContextClassLoader(loader);
         Class<?> c;
         try {

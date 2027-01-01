@@ -2,10 +2,22 @@
 
 [Tiếng Việt](vi.md) | [中文](zh.md) | [README](../README.en.md)
 
-Entries are numbered by **commit count on the main branch** (PVTK_1, the current commit is 7). New changes are added line by line under "Commit 8 (in progress)"; when you ask for the commit, that section becomes commit 8 and new lines start a commit 9 section. "Build" numbers are the old internal numbering.
+Entries are numbered by **commit count on the main branch** (PVTK_1, the current commit is 9). New changes are added line by line under "Commit 10 (in progress)"; when you ask for the commit, that section becomes commit 10 and new lines start a commit 11 section. "Build" numbers are the old internal numbering.
 
-## Commit 8 (in progress)
-- `README.md` has download links for PVTK 1 (v35.5.0) and PVTK 2 (v1.4.0) at the top.
+## Commit 10 (in progress)
+
+## Commit 9 (v35.6.0)
+- Version `35.6.0`, download links updated.
+- Session manager (`run-bytecode.ps1 -Manager`): launch several game instances with a given server and account, each with its own ID, controlled individually or together; added `/api/login/start`.
+- Combat API: battle state, skills, attack, skill/item use, escape, auto fight (`/api/combat/...`, `GameApi.combat()`).
+- Character control API: movement, open bag, equip/unequip/use/sell items, NPCs (`/api/game/...` and `GameApi` for plugins); see `docs/API.md`.
+- Added a local plugin API skeleton (login, accounts, movement, combat, farming, account raising), off by default; no features included. See `docs/API.md`.
+- KNB, leaf and silver amounts (player panel, money bar, country screens) use dot thousands separators; 1 million and above is shortened like `1.23m`.
+- Fixed vertical stripes on backgrounds/frames with HD images: pieces whose shorter side is 32px or less (including pieces cut from a larger sheet) are drawn from the original image (`-Dpvtk.hdtile`, 0 = off).
+- If the server does not reply within 15 seconds (was 90–180): the "please wait" box closes, the game returns to the previous screen and "Server không phản hồi" is shown in the game's own message box; set the time (3–180 s, or the original behaviour) under **Option → Thời gian chờ server**; it applies immediately.
+
+## Commit 8 (`59d5bcc`: README, download table)
+- `README.md` has a download table for PVTK 1 (v35.5.0) and PVTK 2 (v1.4.0) at the top.
 
 ## Commit 7 (v35.5.0)
 - New changelog scheme: numbered by commit, with new changes listed line by line under the section in progress.
