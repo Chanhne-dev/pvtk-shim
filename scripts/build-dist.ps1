@@ -141,7 +141,19 @@ if ($Console) { $a += "--win-console" }
 if ($ico -ne "") { $a += @("--icon", $ico) }
 & jpackage @a
 if ($LASTEXITCODE -ne 0) { Write-Host "jpackage loi (can JDK 17+ tren Windows)."; exit 1 }
-Compress-Archive -Force -Path (Join-Path $dist "PhongVanTruyenKy1") -DestinationPath (Join-Path $dist "PhongVanTruyenKy1-win64.zip")
+# antivirus co the dang quet file vua tao (jrt-fs.jar): thu nen lai vai lan
+$zipOut = Join-Path $dist "PhongVanTruyenKy1-win64.zip"
+for ($try = 1; ; $try++) {
+  try {
+    Compress-Archive -Force -Path (Join-Path $dist "PhongVanTruyenKy1") -DestinationPath $zipOut -ErrorAction Stop
+    break
+  } catch {
+    if (Test-Path $zipOut) { Remove-Item -Force $zipOut }
+    if ($try -ge 8) { throw }
+    Write-Host "Nen zip that bai (file dang bi khoa), thu lai lan $($try + 1)/8..."
+    Start-Sleep -Seconds 5
+  }
+}
 Write-Host "Da tao $dist\PhongVanTruyenKy1\PhongVanTruyenKy1.exe va $dist\PhongVanTruyenKy1-win64.zip (upload len Release)"
 } finally {
   foreach ($k in $userdata.Keys) {

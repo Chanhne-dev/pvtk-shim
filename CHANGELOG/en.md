@@ -5,6 +5,7 @@
 Entries are numbered by **commit count on the main branch** (PVTK_1, the current commit is 9). New changes are added line by line under "Commit 10 (in progress)"; when you ask for the commit, that section becomes commit 10 and new lines start a commit 11 section. "Build" numbers are the old internal numbering.
 
 ## Commit 10 (in progress)
+- `build-dist.ps1` retries zipping up to 8 times when a file is locked by another program.
 
 ## Commit 9 (v35.6.0)
 - Version `35.6.0`, download links updated.

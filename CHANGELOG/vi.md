@@ -5,6 +5,7 @@
 Nhật ký theo **số commit của nhánh main** (PVTK_1, commit hiện tại là 9). Thay đổi mới được ghi từng dòng dưới mục "Commit 10 (đang soạn)"; khi bạn yêu cầu viết commit thì mục này trở thành commit 10 và dòng mới bắt đầu mục commit 11. Số "Bản" là số nội bộ cũ.
 
 ## Commit 10 (đang soạn)
+- `build-dist.ps1` tự thử nén zip lại tối đa 8 lần khi file bị phần mềm khác khóa.
 
 ## Commit 9 (v35.6.0)
 - Tăng phiên bản lên `35.6.0`, cập nhật link tải.
