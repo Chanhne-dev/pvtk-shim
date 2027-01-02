@@ -96,9 +96,15 @@ public final class ServerConfig {
         return null;
     }
 
+    private static String loginHost;
+
     /** Doi dia chi dich cua mot socket theo cau hinh hien tai. */
     public static synchronized String[] resolve(String host, int port) {
-        if (selected.length() == 0) {
+        // chi doi may chu DANG NHAP (may chu chinh hoac ket noi dau tien); may chu khu vuc giu dung IP server gui
+        if (loginHost == null) {
+            loginHost = host;
+        }
+        if (selected.length() == 0 || !(host.equals(MAIN_HOST) || host.equals(loginHost))) {
             return new String[] {host, String.valueOf(port)};
         }
         int p = port;

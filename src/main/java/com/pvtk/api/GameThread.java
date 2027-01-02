@@ -14,7 +14,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 /**
- * Chay viec cua API tren luong game: trong GameCanvas.run(), loi goi logic() duoc doi thanh {@link #tick}
+ * Chay viec cua API tren luong game: trong GameCanvas.run() va vong lap hop xac nhan cua UIHandler, loi goi
+ * logic() duoc doi thanh {@link #tick}
  * (cung do dai ma lenh nen khong phai tinh lai StackMap).
  */
 public final class GameThread {
@@ -65,9 +66,9 @@ public final class GameThread {
     }
 
     /** Chi doi loi goi logic() nam trong run(); khong khop thi giu nguyen. */
-    public static byte[] patch(byte[] b) {
+    public static byte[] patch(byte[] b, String method) {
         try {
-            byte[] out = redirect(b);
+            byte[] out = redirect(b, method);
             if (out != null) {
                 return out;
             }
@@ -78,7 +79,7 @@ public final class GameThread {
         return b;
     }
 
-    private static byte[] redirect(byte[] b) throws IOException {
+    private static byte[] redirect(byte[] b, String method) throws IOException {
         DataInputStream in = new DataInputStream(new java.io.ByteArrayInputStream(b));
         skip(in, 8);
         int count = in.readUnsignedShort();
@@ -118,39 +119,41 @@ public final class GameThread {
                 skip(in, in.readInt());
             }
         }
+        java.util.List<int[]> ranges = new java.util.ArrayList<int[]>(); // ma cua cac ham trung ten
         for (int m = in.readUnsignedShort(); m > 0; m--) {
             skip(in, 2);
-            boolean run = "run".equals(utf[in.readUnsignedShort()]) & "()V".equals(utf[in.readUnsignedShort()]);
+            boolean match = method.equals(utf[in.readUnsignedShort()]);
+            skip(in, 2);
             for (int a = in.readUnsignedShort(); a > 0; a--) {
                 String attr = utf[in.readUnsignedShort()];
                 int length = in.readInt();
                 int start = b.length - in.available();
                 skip(in, length);
-                if (run && "Code".equals(attr) && target > 0) {
-                    return replace(b, count, poolEnd, start + 8, start + length, target);
+                if (match && "Code".equals(attr)) {
+                    ranges.add(new int[] {start + 8, start + length});
                 }
             }
         }
-        return null;
+        return target > 0 ? replace(b, count, poolEnd, ranges, target) : null;
     }
 
-    private static byte[] replace(byte[] b, int count, int poolEnd, int from, int to, int target) throws IOException {
-        int found = -1;
-        for (int i = from; i + 2 < to; i++) {
-            if ((b[i] & 0xff) == 0xb6 && ((b[i + 1] & 0xff) << 8 | (b[i + 2] & 0xff)) == target) {
-                if (found >= 0) {
-                    return null;
+    private static byte[] replace(byte[] b, int count, int poolEnd, java.util.List<int[]> ranges, int target)
+            throws IOException {
+        byte[] code = b.clone();
+        int found = 0;
+        for (int[] r : ranges) {
+            for (int i = r[0]; i + 2 < r[1]; i++) {
+                if ((b[i] & 0xff) == 0xb6 && ((b[i + 1] & 0xff) << 8 | (b[i + 2] & 0xff)) == target) {
+                    code[i] = (byte) 0xb8; // invokestatic
+                    code[i + 1] = (byte) ((count + 5) >> 8);
+                    code[i + 2] = (byte) (count + 5);
+                    found++;
                 }
-                found = i;
             }
         }
-        if (found < 0) {
+        if (found == 0) {
             return null;
         }
-        byte[] code = b.clone();
-        code[found] = (byte) 0xb8; // invokestatic
-        code[found + 1] = (byte) ((count + 5) >> 8);
-        code[found + 2] = (byte) (count + 5);
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         DataOutputStream o = new DataOutputStream(bytes);
         o.write(code, 0, 8);

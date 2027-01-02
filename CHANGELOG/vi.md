@@ -2,9 +2,18 @@
 
 [English](en.md) | [中文](zh.md) | [README](../README.vi.md)
 
-Nhật ký theo **số commit của nhánh main** (PVTK_1, commit hiện tại là 9). Thay đổi mới được ghi từng dòng dưới mục "Commit 10 (đang soạn)"; khi bạn yêu cầu viết commit thì mục này trở thành commit 10 và dòng mới bắt đầu mục commit 11. Số "Bản" là số nội bộ cũ.
+Nhật ký theo **số commit của nhánh main** (PVTK_1, commit hiện tại là 10). Thay đổi mới được ghi từng dòng dưới mục "Commit 11 (đang soạn)"; khi bạn yêu cầu viết commit thì mục này trở thành commit 11 và dòng mới bắt đầu mục commit 12. Số "Bản" là số nội bộ cũ.
 
-## Commit 10 (đang soạn)
+## Commit 11 (đang soạn)
+- Sửa `combat/state` và `info/char` trả `hpMax`, `mpMax` = 0 cho nhân vật và pet (tính theo chỉ số như game).
+- Bổ sung API theo yêu cầu: nhân vật (slot, lớp, map), máy chủ đang chọn và tên giai đoạn, kích thước cửa sổ, mở trình quản lý bằng `exe --manager`, menu NPC, nhiệm vụ (tiến độ, nhận, trả, tự đi), đi liên bản đồ, xác nhận/hủy hộp thoại, mã lỗi HTTP, lý do phiên tắt, kiểm tra/tắt trình quản lý.
+- Sửa: đổi IP server chỉ áp dụng cho máy chủ đăng nhập, không đổi IP máy chủ khu vực (lỗi cổng 10010).
+- `build-dist.ps1` tạo luôn Setup.exe trong `dist\` (`-NoSetup` để bỏ); API mặc định không cần mã (`auth=true` để bắt buộc); API xem và chọn nhân vật, lệnh mở phiên nhận thêm `character`.
+- API giao diện (đọc chữ, bấm, phím, đóng, chụp màn hình), thông tin nhân vật, trạng thái, nhiệm vụ, sự kiện; `combat/state` có thêm `enemy`.
+- Mọi dữ liệu nằm trong `userdata` cạnh exe/jar (chạy bằng script: `userdata` của dự án), không dùng `.pvtk` nữa; dữ liệu cũ được chép sang một lần.
+- API ping server game, lấy danh sách máy chủ và chọn máy chủ; lệnh mở phiên nhận `server`, `account`, `password`, `line` để đăng nhập và vào máy đã chọn.
+
+## Commit 10 (`0ad900b`: build-dist thử nén lại)
 - `build-dist.ps1` tự thử nén zip lại tối đa 8 lần khi file bị phần mềm khác khóa.
 
 ## Commit 9 (v35.6.0)

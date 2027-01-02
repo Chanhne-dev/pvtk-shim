@@ -25,9 +25,9 @@ param(
   [string]$FontFile = "",      # hoac duong dan file .ttf/.otf (ap dung cho TOAN BO chu)
   [int]$FontMin = 0,           # co chu toi thieu (px), vd 15: nhan nho de doc hon
   [int]$Render = 0,            # he so ve o do phan giai that (1..4); 0 = tu dong theo -Scale
-  [switch]$HdDump,             # xuat anh game ra ~/.pvtk/hd/src de AI phong to (xem scripts\upscale-assets.ps1)
+  [switch]$HdDump,             # xuat anh game ra userdata\hd\src de AI phong to (xem scripts\upscale-assets.ps1)
   [switch]$NoHd,               # khong dung anh HD
-  [string]$HdDir = "",         # thu muc HD (mac dinh ~/.pvtk/hd)
+  [string]$HdDir = "",         # thu muc HD (mac dinh userdata\hd)
   [string]$Icon = "",           # icon cua so (mac dinh resources\icon.png)
   [switch]$Api,                 # bat API cuc bo cho plugin (xem docs\API.md)
   [int]$ApiPort = 0,
@@ -125,12 +125,14 @@ if (-not $NoHd -and $hdCount -gt 0) {
   "hd" | Set-Content -Path (Join-Path $resHd "hd.marker") -Encoding ASCII
   Write-Host "Anh HD: $hdCount anh trong resources\hd"
 } elseif (-not $NoHd) {
-  Write-Host "Khong co anh HD trong resources\hd (dung anh thuong / anh HD cu trong .pvtk\hd\out neu co)"
+  Write-Host "Khong co anh HD trong resources\hd (dung anh thuong / anh HD trong userdata\hd\out neu co)"
 }
 if ($Icon -eq "") { $Icon = Join-Path $RepoRoot "resources\icon.png" }
 if (Test-Path -LiteralPath $Icon) { $hdOpts += "-Dpvtk.icon=$Icon" } else { Write-Host "Khong thay icon: $Icon" }
 if ($Api) { $hdOpts += "-Dpvtk.api=true" }
 if ($ApiPort -gt 0) { $hdOpts += "-Dpvtk.apiport=$ApiPort" }
+# moi du lieu nam trong userdata cua du an, khong dung %USERPROFILE%\.pvtk
+$hdOpts += "-Dpvtk.home=$(Join-Path $RepoRoot 'userdata')"
 $verFile = Join-Path $RepoRoot "VERSION"
 if (Test-Path $verFile) { $hdOpts += "-Dpvtk.version=$((Get-Content $verFile -TotalCount 1).Trim())" }
 & java @jvmExtra @hdOpts "-Dfile.encoding=UTF-8" "-Dpvtk.width=$Width" "-Dpvtk.height=$Height" "-Dpvtk.scale=$Scale" $(if ($FontScale -gt 0) { "-Dpvtk.fontscale=$FontScale" }) "-Dpvtk.debug=$dbg" `

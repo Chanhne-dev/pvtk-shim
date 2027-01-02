@@ -15,6 +15,21 @@ public final class Main {
     }
 
     public static void main(String[] args) throws Exception {
+        // tham so "-Dkhoa=gia-tri" cho file exe (jpackage khong nhan tuy chon JVM); phai dat truoc khi nap Config
+        java.util.List<String> rest = new java.util.ArrayList<String>();
+        for (String a : args) {
+            int eq = a.indexOf('=');
+            if (a.startsWith("-Dpvtk.") && eq > 0) {
+                System.setProperty(a.substring(2, eq), a.substring(eq + 1));
+            } else {
+                rest.add(a);
+            }
+        }
+        args = rest.toArray(new String[0]);
+        if (args.length > 0 && args[0].equals("--manager")) {
+            com.pvtk.api.SessionManager.main(new String[0]);
+            return;
+        }
         DedupStream.install();
         String cls = args.length > 0 ? args[0] : "com.hz.GameMIDlet";
         Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {

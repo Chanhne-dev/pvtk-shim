@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-/** RMS luu ben vung trong ~/.pvtk/rms/<ten>.rms */
+/** RMS luu ben vung trong userdata/rms/<ten>.rms */
 public class RecordStore {
     public static final int AUTHMODE_PRIVATE = 0;
     public static final int AUTHMODE_ANY = 1;

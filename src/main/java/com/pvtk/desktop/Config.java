@@ -39,9 +39,6 @@ public final class Config {
     public static final int OFFSCREEN_RS = offscreen();
     /** Anh khong co ban HD: noi suy muot khi RENDER > 1 (tat: -Dpvtk.imgsmooth=false). */
     public static final boolean IMG_SMOOTH = !"false".equalsIgnoreCase(System.getProperty("pvtk.imgsmooth"));
-    /** Thu muc anh HD (do AI phong to): src = anh nguon da xuat, out = anh da phong to. */
-    public static final File HD_DIR = new File(System.getProperty("pvtk.hddir",
-            new File(System.getProperty("user.home"), ".pvtk" + File.separator + "hd").getPath()));
     /** true = xuat moi anh game giai ma ra HD_DIR/src de dem di phong to. */
     public static final boolean HD_DUMP = Boolean.getBoolean("pvtk.hddump");
     /** false = khong dung anh HD (-Dpvtk.hd=false). */
@@ -50,27 +47,27 @@ public final class Config {
     public static final File HOME = home();
     public static final File RMS_DIR = new File(HOME, "rms");
     public static final File FS_DIR = new File(HOME, "fs");
+    /** Thu muc anh HD (do AI phong to): src = anh nguon da xuat, out = anh da phong to. */
+    public static final File HD_DIR = new File(System.getProperty("pvtk.hddir",
+            new File(HOME, "hd").getPath()));
 
     /**
-     * -Dpvtk.home; neu chay tu exe/jar thi userdata canh file do; chay tu ma nguon hoac thu muc khong ghi duoc
-     * thi dung ~/.pvtk. Lan dau tao userdata se chep du lieu cu tu ~/.pvtk sang (giu nguyen ban cu).
+     * Moi du lieu nam trong userdata canh exe/jar (chay tu ma nguon: userdata trong thu muc dang chay);
+     * -Dpvtk.home de doi. Lan dau tao userdata se chep du lieu ban cu tu ~/.pvtk sang; sau do khong dung nua.
      */
     private static File home() {
-        File old = new File(System.getProperty("user.home"), ".pvtk");
         String set = System.getProperty("pvtk.home", "").trim();
         if (set.length() > 0) {
             return new File(set);
         }
         File app = appDir();
-        if (app == null) {
-            return old;
-        }
-        File data = new File(app, "userdata");
+        File data = new File(app != null ? app : new File("").getAbsoluteFile(), "userdata");
         boolean first = !data.isDirectory();
         if ((first && !data.mkdirs()) || !writable(data)) {
-            System.out.println("[pvtk] Khong ghi duoc " + data + ", dung " + old);
-            return old;
+            fail("Không ghi được dữ liệu vào " + data
+                    + "\nHãy chuyển app sang thư mục có quyền ghi (không đặt trong Program Files).");
         }
+        File old = new File(System.getProperty("user.home"), ".pvtk");
         if (first && old.isDirectory()) {
             try {
                 copy(old, data);
@@ -80,6 +77,15 @@ public final class Config {
             }
         }
         return data;
+    }
+
+    private static void fail(String message) {
+        System.out.println("[pvtk] " + message);
+        if (!java.awt.GraphicsEnvironment.isHeadless()) {
+            javax.swing.JOptionPane.showMessageDialog(null, message, AppInfo.NAME,
+                    javax.swing.JOptionPane.ERROR_MESSAGE);
+        }
+        System.exit(1);
     }
 
     /** Thu muc chua exe (jpackage) hoac jar; null neu chay tu cac file class. */

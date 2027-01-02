@@ -49,9 +49,16 @@ public final class CombatApi {
                 out.put("auto", invoke(ani, "isTag", TAG_AUTO_FIGHT));
                 out.put("actor", actor == null ? null : get(actor, "position"));
                 List<Map<String, Object>> units = new ArrayList<Map<String, Object>>();
+                Object me = get(game.type("com.hz.main.GameWorld"), "myPlayer");
                 for (Object unit : (Object[]) get(battle, "playerList")) {
                     if (unit != null) {
-                        units.add(unit(unit));
+                        Map<String, Object> m = unit(unit);
+                        // phe dich: khac phe voi nhan vat cua minh (ham cua game)
+                        m.put("enemy", me == null ? null
+                                : !(Boolean) invoke(game.type("com.hz.battle.Battle"), "isSameSide",
+                                        ((Number) get(me, "position")).intValue(),
+                                        ((Number) get(unit, "position")).intValue()));
+                        units.add(m);
                     }
                 }
                 out.put("units", units);

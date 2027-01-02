@@ -2,9 +2,18 @@
 
 [Tiếng Việt](vi.md) | [中文](zh.md) | [README](../README.en.md)
 
-Entries are numbered by **commit count on the main branch** (PVTK_1, the current commit is 9). New changes are added line by line under "Commit 10 (in progress)"; when you ask for the commit, that section becomes commit 10 and new lines start a commit 11 section. "Build" numbers are the old internal numbering.
+Entries are numbered by **commit count on the main branch** (PVTK_1, the current commit is 10). New changes are added line by line under "Commit 11 (in progress)"; when you ask for the commit, that section becomes commit 11 and new lines start a commit 12 section. "Build" numbers are the old internal numbering.
 
-## Commit 10 (in progress)
+## Commit 11 (in progress)
+- Fixed `combat/state` and `info/char` reporting `hpMax`, `mpMax` = 0 for the player and pet (now computed from attributes like the game does).
+- Requested API additions: characters (slot, class, map), selected line and stage name, window size, manager via `exe --manager`, NPC menu, missions (progress, accept, submit, auto path), cross-map travel, confirm/cancel dialogs, HTTP error codes, why a session died, manager status/shutdown.
+- Fix: a custom server IP only replaces the login server, not region server IPs (port 10010 error).
+- `build-dist.ps1` also creates Setup.exe in `dist\` (`-NoSetup` to skip); the API needs no token by default (`auth=true` to require it); APIs to list and select characters, and opening a session accepts `character`.
+- UI API (read texts, click, keys, close, screenshot), character info, status, missions, events; `combat/state` now reports `enemy`.
+- All data lives in `userdata` next to the exe/jar (script runs: the project's `userdata`); `.pvtk` is no longer used, old data is copied once.
+- APIs to ping the game server, list game servers and select one; opening a session accepts `server`, `account`, `password`, `line` to log in and enter the chosen server.
+
+## Commit 10 (`0ad900b`: build-dist zip retry)
 - `build-dist.ps1` retries zipping up to 8 times when a file is locked by another program.
 
 ## Commit 9 (v35.6.0)

@@ -52,8 +52,11 @@ public final class GameLoader extends ClassLoader {
                 if (name.equals(MoneyText.CLASS_NAME)) {
                     b = MoneyText.patch(b);
                 }
+                if (name.equals("com.hz.ui.UIHandler")) {
+                    b = com.pvtk.api.GameThread.patch(b, "waitForTwiceSureUI");
+                }
                 if (name.equals(com.pvtk.api.GameThread.CLASS_NAME)) {
-                    b = com.pvtk.api.GameThread.patch(b);
+                    b = com.pvtk.api.GameThread.patch(b, "run");
                 }
                 c = defineClass(name, b, 0, b.length);
             }

@@ -22,7 +22,7 @@ import javax.swing.JPanel;
  * Cua so Swing hien thi Canvas cua game: ve vao back buffer W x H co dinh,
  * phong to ra cua so (giu ti le), chuyen phim/chuot thanh su kien J2ME.
  */
-final class DesktopScreen {
+public final class DesktopScreen {
     private static DesktopScreen instance;
 
     static synchronized DesktopScreen get() {
@@ -81,6 +81,43 @@ final class DesktopScreen {
 
     Canvas currentCanvas() {
         return canvas;
+    }
+
+    /** Cho API: bam tai toa do logic. */
+    public static void apiPointer(int x, int y, boolean press) {
+        Canvas c = instance == null ? null : instance.canvas;
+        if (c != null) {
+            if (press) {
+                c.pointerPressed(x, y);
+            } else {
+                c.pointerReleased(x, y);
+            }
+        }
+    }
+
+    /** Cho API: nhan/nha ma phim J2ME. */
+    public static void apiKey(int code, boolean press) {
+        Canvas c = instance == null ? null : instance.canvas;
+        if (c != null) {
+            if (press) {
+                c.keyPressed(code);
+            } else {
+                c.keyReleased(code);
+            }
+        }
+    }
+
+    /** Cho API: ban sao anh dang hien tren cua so; null neu chua co cua so. */
+    public static BufferedImage apiSnapshot() {
+        DesktopScreen d = instance;
+        if (d == null || d.front == null) {
+            return null;
+        }
+        BufferedImage copy = new BufferedImage(d.w, d.h, BufferedImage.TYPE_INT_RGB); // kich thuoc logic, khop voi tap
+        java.awt.Graphics2D g = copy.createGraphics();
+        g.drawImage(d.front, 0, 0, d.w, d.h, null);
+        g.dispose();
+        return copy;
     }
 
     BufferedImage buffer() {

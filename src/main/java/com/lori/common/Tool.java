@@ -99,7 +99,7 @@ public class Tool {
         }
     }
 
-    /** Luu anh chup man hinh vao ~/.pvtk/screenshots, tra ve duong dan. */
+    /** Luu anh chup man hinh vao userdata/screenshots, tra ve duong dan. */
     public static String dotakeScreenShot(Image img, int w, int h) {
         if (img == null) {
             return "";

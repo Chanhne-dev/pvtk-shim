@@ -3,7 +3,7 @@
 
   Quy trinh:
     0) (tuy chon) .\scripts\upscale-assets.ps1 -FromResources   # xuat san moi file .png trong resources\ (khong can choi game)
-    1) .\scripts\run-bytecode.ps1 -HdDump        # choi game, vao nhieu man hinh; moi anh duoc xuat ra ~/.pvtk/hd/src (can cho anh trong goi .pd)
+    1) .\scripts\run-bytecode.ps1 -HdDump        # choi game, vao nhieu man hinh; moi anh duoc xuat ra userdata\hd\src (can cho anh trong goi .pd)
     2) .\scripts\upscale-assets.ps1              # phong to cac anh chua xu ly -> resources\hd\ (chay lai duoc, chi xu ly anh moi)
     3) .\scripts\run-bytecode.ps1 -Scale 1.5     # game tu dung anh HD neu co (tat: -NoHd)
     4) .\scripts\build-dist.ps1                  # dong goi anh HD vao pvtk.jar / PhongVanTruyenKy1.exe
@@ -12,7 +12,7 @@
     -Tool   duong dan realesrgan-ncnn-vulkan.exe (bo trong = tu tai vao tools\realesrgan)
     -Model  mac dinh realesrgan-x4plus-anime (hop hinh ve/game). Cac model khac trong thu muc models: realesr-animevideov3, realesrgan-x4plus
     -Factor he so phong to 2/3/4 (mac dinh 4; realesr-animevideov3 ho tro 2,3,4; x4plus chi 4)
-    -HdDir  thu muc lam viec HD, chua src\ (mac dinh %USERPROFILE%\.pvtk\hd)
+    -HdDir  thu muc lam viec HD, chua src\ (mac dinh userdata\hd)
     -OutDir noi luu anh HD da phong to (mac dinh resources\hd trong du an; game va build-dist tu dung/dong goi)
     -Force  xu ly lai ca anh da co
   Luu y: can GPU ho tro Vulkan. Anh HD phai la boi so nguyen cua anh goc (2x, 3x, 4x) - tool nay dam bao dieu do.
@@ -30,7 +30,7 @@ param(
 )
 $ErrorActionPreference = "Stop"
 $RepoRoot = Split-Path -Parent $PSScriptRoot   # goc repo (script nam trong scripts\)
-if ($HdDir -eq "") { $HdDir = Join-Path $env:USERPROFILE ".pvtk\hd" }
+if ($HdDir -eq "") { $HdDir = Join-Path (Split-Path -Parent $PSScriptRoot) "userdata\hd" }
 $src = Join-Path $HdDir "src"
 if ($OutDir -eq "") { $OutDir = Join-Path $RepoRoot "resources\hd" }
 $out = $OutDir

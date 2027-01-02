@@ -21,6 +21,8 @@ param(
   [switch]$Console,
   [string]$Icon = "",          # icon app (mac dinh resources\icon.png)
   [switch]$KeepOriginal,       # giu ca anh thuong (mac dinh: anh nao co ban HD thi thay luon anh thuong)
+  [switch]$NoSetup,            # khong tao Setup.exe (mac dinh CO, can Inno Setup 6.3+)
+  [string]$Iscc = "",          # ISCC.exe hoac thu muc cai Inno Setup (mac dinh tu tim)
   [switch]$NoHd                # khong dong goi anh HD (mac dinh CO dong goi)
 )
 $ErrorActionPreference = "Stop"
@@ -155,6 +157,74 @@ for ($try = 1; ; $try++) {
   }
 }
 Write-Host "Da tao $dist\PhongVanTruyenKy1\PhongVanTruyenKy1.exe va $dist\PhongVanTruyenKy1-win64.zip (upload len Release)"
+
+# --- Setup.exe (Inno Setup 6.3+) ---
+if (-not $NoSetup) {
+  # tim ISCC.exe: -Iscc, PATH, registry (cai o o dia bat ky), roi cac thu muc mac dinh
+  $found = @()
+  if ($Iscc -ne "") {
+    $found += $Iscc, (Join-Path $Iscc "ISCC.exe")
+  } else {
+    $cmd = Get-Command iscc -ErrorAction SilentlyContinue
+    if ($cmd) { $found += $cmd.Source }
+    $keys = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Inno Setup*",
+            "HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Inno Setup*",
+            "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Inno Setup*"
+    Get-ItemProperty $keys -ErrorAction SilentlyContinue | Sort-Object DisplayVersion -Descending | ForEach-Object {
+      if ($_.InstallLocation) { $found += "$($_.InstallLocation.TrimEnd('\'))\ISCC.exe" }
+    }
+    foreach ($base in $env:ProgramFiles, ${env:ProgramFiles(x86)}, "$env:LOCALAPPDATA\Programs") {
+      $found += "$base\Inno Setup 7\ISCC.exe", "$base\Inno Setup 6\ISCC.exe"
+    }
+  }
+  $isccPath = $found | Where-Object { $_ -and (Test-Path -LiteralPath $_ -PathType Leaf) } | Select-Object -First 1
+  if (-not $isccPath) {
+    Write-Host "KHONG TAO SETUP: khong thay ISCC.exe. Chi duong dan: -Iscc ""D:\Inno Setup 7"" (hoac -NoSetup)."
+  } else {
+  Write-Host "Inno Setup: $isccPath"
+
+  # "Phong Van Truyen Ky 1" co dau (ghep bang ma ky tu de PowerShell 5.1 khong lam vo dau)
+  $appName = "Phong V$([char]0x00E2)n Truy$([char]0x1EC1)n K$([char]0x1EF3) 1"
+  $exeName = "PhongVanTruyenKy1"
+  $src = Join-Path $dist $exeName
+  $ico = Join-Path $root "build\icon.ico"
+  $iconLine = if (Test-Path $ico) { "SetupIconFile=$ico" } else { "" }
+  $iss = Join-Path $root "build\setup.iss"
+  $text = @"
+[Setup]
+AppId={{7C1B6E2A-5D43-4F0B-9C8E-1A2F3B4C5D61}
+AppName=$appName
+AppVersion=$Version
+PrivilegesRequired=lowest
+DefaultDirName={autopf}\$exeName
+DefaultGroupName=$appName
+OutputDir=$dist
+OutputBaseFilename=$exeName-Setup-Windows10-x64
+$iconLine
+MinVersion=10.0
+Compression=lzma2
+SolidCompression=yes
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+UninstallDisplayName=$appName
+UninstallDisplayIcon={app}\$exeName.exe
+[Tasks]
+Name: "desktopicon"; Description: "Create a desktop shortcut"
+[Files]
+Source: "$src\*"; DestDir: "{app}"; Excludes: "\userdata\*"; Flags: recursesubdirs createallsubdirs ignoreversion
+[Icons]
+Name: "{group}\$appName"; Filename: "{app}\$exeName.exe"
+Name: "{autodesktop}\$appName"; Filename: "{app}\$exeName.exe"; Tasks: desktopicon
+[Run]
+Filename: "{app}\$exeName.exe"; Description: "$appName"; Flags: nowait postinstall skipifsilent
+"@
+  [IO.File]::WriteAllText($iss, $text, (New-Object Text.UTF8Encoding $true))
+  & $isccPath $iss
+  if ($LASTEXITCODE -ne 0) { Write-Host "Inno Setup loi."; exit 1 }
+  Write-Host "Da tao Setup: $dist\$exeName-Setup-Windows10-x64.exe"
+  }
+}
+
 } finally {
   foreach ($k in $userdata.Keys) {
     $saved = Join-Path $keep $k

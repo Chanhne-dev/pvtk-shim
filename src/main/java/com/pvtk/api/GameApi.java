@@ -47,6 +47,153 @@ public final class GameApi {
         });
     }
 
+    /**
+     * Danh sach may chu game (chi co sau khi dang nhap): key ("khuvuc/may"), area, name, state, status.
+     */
+    public List<Map<String, Object>> servers() throws Exception {
+        return GameThread.call(new Callable<List<Map<String, Object>>>() {
+            public List<Map<String, Object>> call() throws Exception {
+                List<Map<String, Object>> out = new ArrayList<Map<String, Object>>();
+                for (Map.Entry<String, Object[]> e : lines().entrySet()) {
+                    Object line = e.getValue()[1];
+                    Map<String, Object> m = new LinkedHashMap<String, Object>();
+                    m.put("key", e.getKey());
+                    m.put("area", get(e.getValue()[0], "name"));
+                    m.put("name", get(line, "name"));
+                    m.put("state", get(line, "state"));
+                    m.put("status", get(line, "stateStr"));
+                    out.add(m);
+                }
+                return out;
+            }
+        });
+    }
+
+    /**
+     * Vao may chu da chon (toi man danh sach nhan vat). server la "key" hoac ten may trong {@link #servers()}.
+     * false neu game tu choi (may dong, khong ket noi duoc...).
+     */
+    public boolean selectServer(final String server) throws Exception {
+        if (server == null || server.trim().isEmpty()) {
+            throw new IllegalArgumentException("thieu may chu");
+        }
+        return GameThread.call(new Callable<Boolean>() {
+            public Boolean call() throws Exception {
+                Map<String, Object[]> all = lines();
+                Object[] found = all.get(server.trim());
+                if (found == null) {
+                    for (Object[] e : all.values()) {
+                        if (server.trim().equalsIgnoreCase(String.valueOf(get(e[1], "name")))) {
+                            if (found != null) {
+                                throw new IllegalArgumentException("trung ten may chu, hay dung key");
+                            }
+                            found = e;
+                        }
+                    }
+                }
+                if (found == null) {
+                    throw new IllegalArgumentException("khong co may chu " + server);
+                }
+                return (Boolean) invoke(type("com.hz.ui.UIAction"), "doPlayerListMsg", null, found[1], true);
+            }
+        });
+    }
+
+    /** key -> {khu vuc, may}; khu vuc khong chia may thi chinh no la may. */
+    private Map<String, Object[]> lines() throws Exception {
+        Vector<?> areas = (Vector<?>) get(type("com.hz.main.ServerInfo"), "gameAreaList");
+        if (areas == null || areas.isEmpty()) {
+            throw new IllegalStateException("chua co danh sach may chu (hay dang nhap)");
+        }
+        Map<String, Object[]> out = new LinkedHashMap<String, Object[]>();
+        for (Object area : areas) {
+            Vector<?> list = (Vector<?>) get(area, "lineList");
+            if (list == null || list.isEmpty()) {
+                out.put(get(area, "id") + "/0", new Object[] {area, area});
+            } else {
+                for (Object line : list) {
+                    out.put(get(area, "id") + "/" + get(line, "id"), new Object[] {area, line});
+                }
+            }
+        }
+        return out;
+    }
+
+    /** Nhan vat cua tai khoan (o man chon nhan vat): slot, id, name, level, class, map. */
+    public List<Map<String, Object>> characters() throws Exception {
+        return GameThread.call(new Callable<List<Map<String, Object>>>() {
+            public List<Map<String, Object>> call() throws Exception {
+                List<Map<String, Object>> out = new ArrayList<Map<String, Object>>();
+                List<Object> all = characterList();
+                for (int slot = 0; slot < all.size(); slot++) {
+                    Object c = all.get(slot);
+                    Map<String, Object> m = new LinkedHashMap<String, Object>();
+                    m.put("slot", slot);
+                    m.put("id", invoke(c, "getId"));
+                    m.put("name", invoke(c, "getName"));
+                    m.put("level", get(c, "level"));
+                    m.put("class", invoke(c, "getJobStr"));
+                    m.put("map", invoke(c, "getMapName"));
+                    out.add(m);
+                }
+                return out;
+            }
+        });
+    }
+
+    /** Vao game bang nhan vat co ten hoac id nay. Game co the hien hop xac nhan. */
+    public boolean selectCharacter(final String character) throws Exception {
+        if (character == null || character.trim().isEmpty()) {
+            throw new IllegalArgumentException("thieu nhan vat");
+        }
+        return GameThread.call(new Callable<Boolean>() {
+            public Boolean call() throws Exception {
+                String want = character.trim();
+                for (Object c : characterList()) {
+                    if (want.equals(String.valueOf(invoke(c, "getId")))
+                            || want.equalsIgnoreCase(String.valueOf(invoke(c, "getName")))) {
+                        invoke(type("com.hz.ui.UIAction"), "doPlayerListEnterGame", c);
+                        return true;
+                    }
+                }
+                throw new IllegalArgumentException("khong co nhan vat " + want);
+            }
+        });
+    }
+
+    private List<Object> characterList() throws Exception {
+        Vector<?> all = (Vector<?>) get(type("com.hz.main.GameCanvas"), "allPlayerList");
+        if (all == null || all.isEmpty()) {
+            throw new IllegalStateException("chua o man chon nhan vat");
+        }
+        return new ArrayList<Object>(all);
+    }
+
+    /** Tu tim duong toi NPC npcId o ban do mapId (ke ca ban do khac), nhu chuc nang chi duong cua game. */
+    public void go(final int mapId, final int npcId) throws Exception {
+        GameThread.call(new Callable<Object>() {
+            public Object call() throws Exception {
+                Object p = player();
+                return invoke(type("com.hz.core.SpriteGuide"), "doSpriteGuideAutoMove", mapId, npcId, p);
+            }
+        });
+    }
+
+    /** Nhiem vu. */
+    public MissionApi mission() {
+        return new MissionApi(this);
+    }
+
+    /** Doc va bam giao dien, chup man hinh. */
+    public UiApi ui() {
+        return new UiApi(this);
+    }
+
+    /** Trang thai, nhan vat, nhiem vu, su kien. */
+    public InfoApi info() {
+        return new InfoApi(this);
+    }
+
     /** Ra lenh trong tran danh. */
     public CombatApi combat() {
         return new CombatApi(this);
@@ -59,6 +206,8 @@ public final class GameApi {
                 Object p = player();
                 Map<String, Object> m = model(p);
                 Object map = map();
+                m.put("mapId", get(map, "mapID"));
+                m.put("map", get(map, "name"));
                 m.put("mapColumns", get(map, "mapColumns"));
                 m.put("mapRows", get(map, "mapRows"));
                 return m;

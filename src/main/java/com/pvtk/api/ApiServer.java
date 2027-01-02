@@ -31,12 +31,28 @@ import java.util.ServiceLoader;
 
 /**
  * API HTTP chi nghe tren 127.0.0.1, mac dinh TAT. Bat bang -Dpvtk.api=true hoac userdata/api.properties
- * (enabled=true, port=8765). Moi yeu cau can header "Authorization: Bearer &lt;userdata/api-token.txt&gt;".
+ * (enabled=true, port=8765). Mac dinh khong can ma; bat auth=true thi can header "Authorization: Bearer &lt;userdata/api-token.txt&gt;".
  * Ban nay chi co khung: cac nhom tinh nang do plugin trong userdata/plugins/ cung cap.
  */
 public final class ApiServer {
-    public static final String[] FEATURES = {"game", "login", "account", "move", "combat", "farm", "raise"};
+    public static final String[] FEATURES = {"game", "ui", "info", "mission", "login", "account", "move", "combat", "farm", "raise"};
     private static final int MAX_BODY = 64 * 1024;
+    /** true (-Dpvtk.apiauth=true hoac auth=true trong api.properties) thi moi yeu cau phai kem ma. */
+    private static final boolean AUTH = "true".equals(System.getProperty("pvtk.apiauth",
+            settings().getProperty("auth", "false")).trim());
+
+    private static Properties settings() {
+        Properties p = new Properties();
+        File file = new File(Config.HOME, "api.properties");
+        if (file.isFile()) {
+            try (InputStream in = new FileInputStream(file)) {
+                p.load(in);
+            } catch (IOException e) {
+                Debug.warn("Khong doc duoc " + file + ": " + e);
+            }
+        }
+        return p;
+    }
 
     private final Map<String, Feature> features = new LinkedHashMap<String, Feature>();
     private final String token;
@@ -47,15 +63,7 @@ public final class ApiServer {
 
     /** Khoi dong neu duoc bat; loi chi ghi canh bao, khong lam hong game. */
     public static void startIfEnabled(ClassLoader gameLoader) {
-        Properties p = new Properties();
-        File file = new File(Config.HOME, "api.properties");
-        if (file.isFile()) {
-            try (InputStream in = new FileInputStream(file)) {
-                p.load(in);
-            } catch (IOException e) {
-                Debug.warn("Khong doc duoc " + file + ": " + e);
-            }
-        }
+        Properties p = settings();
         if (!"true".equals(System.getProperty("pvtk.api", p.getProperty("enabled", "false")).trim())) {
             return;
         }
@@ -70,6 +78,15 @@ public final class ApiServer {
                     api.serve(x);
                 }
             });
+            // nhieu yeu cau cung luc: xac nhan hop thoai trong khi mot lenh khac dang cho
+            server.setExecutor(java.util.concurrent.Executors.newCachedThreadPool(
+                    new java.util.concurrent.ThreadFactory() {
+                        public Thread newThread(Runnable r) {
+                            Thread t = new Thread(r, "pvtk-api");
+                            t.setDaemon(true);
+                            return t;
+                        }
+                    }));
             server.start();
             // cho trinh quan ly phien biet cong (khi cong = 0 he dieu hanh tu chon)
             Files.write(new File(Config.HOME, "api-port.txt").toPath(),
@@ -113,6 +130,11 @@ public final class ApiServer {
         Feature builtIn = new GameFeature();
         builtIn.init(context);
         features.put(builtIn.name(), builtIn);
+        for (Feature extra : new Feature[] {new ExtraFeature("ui"), new ExtraFeature("info"),
+                new ExtraFeature("mission")}) {
+            extra.init(context);
+            features.put(extra.name(), extra);
+        }
         Feature login = new LoginFeature();
         login.init(context);
         features.put(login.name(), login);
@@ -179,6 +201,9 @@ public final class ApiServer {
                 || !(host.startsWith("127.0.0.1:") || host.startsWith("localhost:"))) {
             reply(x, 403, error("forbidden"));
             return false;
+        }
+        if (!AUTH) {
+            return true;
         }
         String auth = x.getRequestHeaders().getFirst("Authorization");
         if (auth == null || !MessageDigest.isEqual(auth.getBytes(StandardCharsets.UTF_8),

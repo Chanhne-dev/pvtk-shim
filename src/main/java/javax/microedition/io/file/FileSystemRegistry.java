@@ -6,7 +6,7 @@ import java.util.Enumeration;
 import java.util.Vector;
 
 /**
- * Tren desktop, "o dia" cua J2ME la cac thu muc con trong ~/.pvtk/fs
+ * Tren desktop, "o dia" cua J2ME la cac thu muc con trong userdata/fs
  * (mac dinh co root1/ va SDCard/). URL dang file:///root1/ten.txt
  */
 public class FileSystemRegistry {

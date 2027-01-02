@@ -28,6 +28,8 @@ final class GameFeature implements Feature {
         boolean ok = true;
         if (action.equals("move")) {
             ok = game.moveTo(number(p, "x"), number(p, "y"));
+        } else if (action.equals("go")) {
+            game.go(number(p, "map"), number(p, "npc"));
         } else if (action.equals("stop")) {
             game.stop();
         } else if (action.equals("talk")) {

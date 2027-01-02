@@ -69,7 +69,7 @@ public final class Debug {
 
     private static int badCount = 0;
 
-    /** Luu du lieu anh loi vao ~/.pvtk/badimg de phan tich (toi da 30 file). */
+    /** Luu du lieu anh loi vao userdata/badimg de phan tich (toi da 30 file). */
     public static synchronized void dumpBad(byte[] d, int off, int len) {
         if (badCount >= 30) {
             return;
