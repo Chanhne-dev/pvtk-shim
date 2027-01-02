@@ -32,7 +32,7 @@ Run every command from the `pvtk-shim` root folder.
 |---|---|---|
 | `.\scripts\extract-apk.ps1` | `-Apk` APK file · `-Old` old folder · `-Enjarify` path · `-SkipJar` skip dex→jar · `-Force` | Extract data from the APK (`data\`, `resources\`, `bytecode\classes.jar`) |
 | `.\scripts\run-bytecode.ps1` | `-Width -Height -Scale` (number or `auto`) · `-Render` · `-FontScale -FontMin -Font -FontFile` · `-HdDump -NoHd -HdDir` · `-Icon` · `-Debug -Diag -NoVerify -Reconvert` · `-Dest -Dex -Dex2Jar -Enjarify` | Run the game from the original bytecode |
-| `.\scripts\build-dist.ps1` | `-Version` · `-JarOnly` · `-Console` · `-Width -Height -Scale -Render` · `-FontScale -FontMin -Font -FontFile` · `-HdDir -NoHd` `-KeepOriginal -Icon` | Package `dist\pvtk.jar` and `PhongVanTruyenKy1.exe` (with all data inside) |
+| `.\scripts\build-dist.ps1` | `-Version` · `-JarOnly` · `-Console` · `-Width -Height -Scale -Render` · `-FontScale -FontMin -Font -FontFile` · `-HdDir -NoHd` `-KeepOriginal -Icon` `-NoSetup` `-Iscc` | Package `dist\pvtk.jar` and `PhongVanTruyenKy1.exe` (with all data inside) |
 | `.\scripts\upscale-assets.ps1` | `-FromResources -Resources` export PNGs · `-Model -Factor -Tool` · `-HdDir -OutDir` · `-Force` | Export PNGs, upscale images with AI (Real-ESRGAN) into `resources\hd\` |
 | `.\scripts\apply-hd.ps1` | `-Run` · `-NoBackup` · `-Resources -HdDir -Backup` | Replace original PNGs in `resources\` with HD versions (preview, `-Run` to apply) |
 | `.\scripts\cleanup.ps1` | `-Root` · `-Run` | List / delete old folders (Recycle Bin) |

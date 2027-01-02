@@ -64,8 +64,8 @@ EXE 启动错误会写入 `userdata\crash.log`。
 - **文字**：默认按窗口的真实分辨率绘制（`pvtk.render` = `-Scale` 向上取整；例如 `-Scale 1.5` 先按 2 倍渲染再缩小）。文字使用矢量字体，非常清晰。手动指定：`-Render 1..4`。没有 HD 版本的图片会被平滑插值（关闭：`-Dpvtk.imgsmooth=false`）。
 - **用 AI（Real-ESRGAN）处理图标/图片**：游戏图片是小尺寸位图，需要 AI 放大。在你自己的电脑上运行（需支持 Vulkan 的 GPU）：
   0.（可选，无需进游戏）`.\scripts\upscale-assets.ps1 -FromResources` 把 `resources\` 下所有 `.png` 导出到 `hd\src`（需先运行一次 `scripts\run-bytecode.ps1`）。`.pd` 包内的图片只能在第 1 步导出。
-  1. `.\scripts\run-bytecode.ps1 -HdDump`，然后进入游戏并浏览多个界面：每张解码出的游戏图片都会导出到 `%USERPROFILE%\.pvtk\hd\src`。
-  2. `.\scripts\upscale-assets.ps1` 自动下载 Real-ESRGAN（模型 `realesrgan-x4plus-anime`，4 倍），把新图片放大到 `resources\hd\`（与其他资源同目录；旧的 `%USERPROFILE%\.pvtk\hd\out` 中的 HD 图会自动导入）。可重复运行，只处理新图片（`-Force` 重做）。
+  1. `.\scripts\run-bytecode.ps1 -HdDump`，然后进入游戏并浏览多个界面：每张解码出的游戏图片都会导出到 `userdata\hd\src`。
+  2. `.\scripts\upscale-assets.ps1` 自动下载 Real-ESRGAN（模型 `realesrgan-x4plus-anime`，4 倍），把新图片放大到 `resources\hd\`（与其他资源同目录；旧的 `userdata\hd\out` 中的 HD 图会自动导入）。可重复运行，只处理新图片（`-Force` 重做）。
   3. `.\scripts\run-bytecode.ps1 -Scale 1.5`：游戏会自动使用 HD 图片（关闭：`-NoHd`）。
   4. `.\scripts\build-dist.ps1`：把 HD 图片打包进 `pvtk.jar` / `PhongVanTruyenKy1.exe`（`-HdDir` 指定其他目录）。
 - **用 HD 版本直接替换原始 PNG**（不再并存）：`.\scripts\apply-hd.ps1` 预览，`.\scripts\apply-hd.ps1 -Run` 执行（原图备份到 `data\resources-backup`）。游戏仍看到原来的逻辑尺寸，shim 自动换算并清晰绘制。仅替换独立的 `.png` 文件；`.pd` 包内的图片仍使用 `resources\hd\`。
@@ -83,7 +83,7 @@ EXE 启动错误会写入 `userdata\crash.log`。
 - 画面马赛克源于游戏先把场景画到 320x480 缓冲区再放大：现在该缓冲区按 `pvtk.offrender` 以高分辨率绘制（默认随窗口大小；太慢时可用 `-Dpvtk.offrender=1` 关闭）。
 
 ## 6. 保存的数据
-`userdata/rms`（RecordStore）、`userdata/fs`（FileConnection）、`userdata/screenshots`、`userdata/badimg`、`userdata/crash.log`。 `userdata` 位于 exe/jar 旁（从源码运行时为 `~/.pvtk`）；可用 `-Dpvtk.home` 更改。
+`userdata/rms`（RecordStore）、`userdata/fs`（FileConnection）、`userdata/screenshots`、`userdata/badimg`、`userdata/crash.log`。 `userdata` 位于 exe/jar 旁（从源码运行时为 `userdata`）；可用 `-Dpvtk.home` 更改。
 
 ## 7. 已知限制
 - 不支持：音频（`javax.microedition.media`）、短信、摄像头、PIM、广告、支付。

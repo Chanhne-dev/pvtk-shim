@@ -64,8 +64,8 @@ Hidden by default. Open the **Option** menu at the top of the game window:
 - **Text**: by default the game is drawn at the window's real resolution (`pvtk.render` = `-Scale` rounded up; e.g. `-Scale 1.5` renders at 2x then downsamples). Text uses vector fonts, so it is very sharp. Manual override: `-Render 1..4`. Images without an HD version are smoothly interpolated (disable: `-Dpvtk.imgsmooth=false`).
 - **Icons/images with AI (Real-ESRGAN)**: game images are small bitmaps, so they need AI upscaling. Run it on your machine (needs a Vulkan-capable GPU):
   0. (Optional, no gameplay needed) `.\scripts\upscale-assets.ps1 -FromResources` exports every `.png` under `resources\` to `hd\src` (run `scripts\run-bytecode.ps1` once first). Images inside `.pd` packs can only be exported in step 1.
-  1. `.\scripts\run-bytecode.ps1 -HdDump`, then play and visit many screens: every decoded game image is exported to `%USERPROFILE%\.pvtk\hd\src`.
-  2. `.\scripts\upscale-assets.ps1` downloads Real-ESRGAN (model `realesrgan-x4plus-anime`, x4) and upscales new images into `resources\hd\` (next to the other assets; old HD images from `%USERPROFILE%\.pvtk\hd\out` are imported automatically). Re-runnable, only new images are processed (`-Force` to redo).
+  1. `.\scripts\run-bytecode.ps1 -HdDump`, then play and visit many screens: every decoded game image is exported to `userdata\hd\src`.
+  2. `.\scripts\upscale-assets.ps1` downloads Real-ESRGAN (model `realesrgan-x4plus-anime`, x4) and upscales new images into `resources\hd\` (next to the other assets; old HD images from `userdata\hd\out` are imported automatically). Re-runnable, only new images are processed (`-Force` to redo).
   3. `.\scripts\run-bytecode.ps1 -Scale 1.5`: the game uses the HD images automatically (disable: `-NoHd`).
   4. `.\scripts\build-dist.ps1`: bundles the HD images into `pvtk.jar` / `PhongVanTruyenKy1.exe` (`-HdDir` for another folder).
 - **Replace the original PNGs with the HD versions** (no parallel copies): `.\scripts\apply-hd.ps1` previews, `.\scripts\apply-hd.ps1 -Run` applies (originals are backed up to `data\resources-backup`). The game still sees the old logical size; the shim divides and draws it sharply. Only loose `.png` files are replaced; images inside `.pd` packs keep using `resources\hd\`.
@@ -83,7 +83,7 @@ Applies to ALL text drawn by the game with fonts (text baked into images is unch
 - Blocky graphics came from the game drawing the scene into a 320x480 buffer and then zooming it: this buffer is now drawn at high resolution according to `pvtk.offrender` (default follows window size; `-Dpvtk.offrender=1` disables it if it is too slow).
 
 ## 6. Saved data
-`userdata/rms` (RecordStore), `userdata/fs` (FileConnection), `userdata/screenshots`, `userdata/badimg`, `userdata/crash.log`. `userdata` sits next to the exe/jar (`~/.pvtk` when running from source); override with `-Dpvtk.home`.
+`userdata/rms` (RecordStore), `userdata/fs` (FileConnection), `userdata/screenshots`, `userdata/badimg`, `userdata/crash.log`. `userdata` sits next to the exe/jar (`userdata` when running from source); override with `-Dpvtk.home`.
 
 ## 7. Known limits
 - Not supported: audio (`javax.microedition.media`), SMS, camera, PIM, ads, payments.

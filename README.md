@@ -58,7 +58,7 @@ Run from the repo root. Parameters are described in the per-language READMEs.
 
 # package and release
 .\scripts\build-dist.ps1 [-Version 1.0.0] [-JarOnly] [-Console] [-Width] [-Height] [-Scale] [-Render]
-    [-FontScale] [-FontMin] [-Font] [-FontFile] [-HdDir] [-NoHd] [-KeepOriginal] [-Icon <png>]
+    [-FontScale] [-FontMin] [-Font] [-FontFile] [-HdDir] [-NoHd] [-KeepOriginal] [-Icon <png>] [-NoSetup] [-Iscc <dir>]
 .\scripts\build-release.ps1 [-Iscc <dir>] [-Tag PVTK_1] [-Apk <file>] [-NoSetup] [-Width] [-Height] [-Scale] [-Render]
     [-FontScale] [-FontMin] [-Font] [-FontFile] [-NoHd] [-Icon <png>]
 .\scripts\publish-release.ps1 [-Publish] [-Notes <text>] [-NoHd] [-KeepOriginal]    # version from the VERSION file

@@ -32,7 +32,7 @@ Chạy tất cả lệnh từ thư mục gốc `pvtk-shim`.
 |---|---|---|
 | `.\scripts\extract-apk.ps1` | `-Apk` file APK · `-Old` thư mục cũ · `-Enjarify` đường dẫn · `-SkipJar` bỏ bước dex→jar · `-Force` | Trích xuất dữ liệu từ APK (`data\`, `resources\`, `bytecode\classes.jar`) |
 | `.\scripts\run-bytecode.ps1` | `-Width -Height -Scale` (số hoặc `auto`) · `-Render` · `-FontScale -FontMin -Font -FontFile` · `-HdDump -NoHd -HdDir` · `-Icon` · `-Debug -Diag -NoVerify -Reconvert` · `-Dest -Dex -Dex2Jar -Enjarify` | Chạy game từ bytecode gốc |
-| `.\scripts\build-dist.ps1` | `-Version` · `-JarOnly` · `-Console` · `-Width -Height -Scale -Render` · `-FontScale -FontMin -Font -FontFile` · `-HdDir -NoHd` `-KeepOriginal -Icon` | Đóng gói `dist\pvtk.jar`, `PhongVanTruyenKy1.exe` (kèm toàn bộ dữ liệu) |
+| `.\scripts\build-dist.ps1` | `-Version` · `-JarOnly` · `-Console` · `-Width -Height -Scale -Render` · `-FontScale -FontMin -Font -FontFile` · `-HdDir -NoHd` `-KeepOriginal -Icon` `-NoSetup` `-Iscc` | Đóng gói `dist\pvtk.jar`, `PhongVanTruyenKy1.exe` (kèm toàn bộ dữ liệu) |
 | `.\scripts\upscale-assets.ps1` | `-FromResources -Resources` xuất PNG · `-Model -Factor -Tool` · `-HdDir -OutDir` · `-Force` | Xuất PNG, phóng to ảnh bằng AI (Real-ESRGAN) vào `resources\hd\` |
 | `.\scripts\apply-hd.ps1` | `-Run` · `-NoBackup` · `-Resources -HdDir -Backup` | Thay PNG gốc trong `resources\` bằng bản HD (xem trước, `-Run` để thực hiện) |
 | `.\scripts\cleanup.ps1` | `-Root` · `-Run` | Liệt kê / xóa thư mục cũ (Thùng rác) |

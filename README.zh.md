@@ -32,7 +32,7 @@
 |---|---|---|
 | `.\scripts\extract-apk.ps1` | `-Apk` APK 文件 · `-Old` 旧目录 · `-Enjarify` 路径 · `-SkipJar` 跳过 dex→jar · `-Force` | 从 APK 解包（`data\`、`resources\`、`bytecode\classes.jar`） |
 | `.\scripts\run-bytecode.ps1` | `-Width -Height -Scale`（数字或 `auto`）· `-Render` · `-FontScale -FontMin -Font -FontFile` · `-HdDump -NoHd -HdDir` · `-Icon` · `-Debug -Diag -NoVerify -Reconvert` · `-Dest -Dex -Dex2Jar -Enjarify` | 用原始字节码运行游戏 |
-| `.\scripts\build-dist.ps1` | `-Version` · `-JarOnly` · `-Console` · `-Width -Height -Scale -Render` · `-FontScale -FontMin -Font -FontFile` · `-HdDir -NoHd` `-KeepOriginal -Icon` | 打包 `dist\pvtk.jar` 和 `PhongVanTruyenKy1.exe`（内含全部数据） |
+| `.\scripts\build-dist.ps1` | `-Version` · `-JarOnly` · `-Console` · `-Width -Height -Scale -Render` · `-FontScale -FontMin -Font -FontFile` · `-HdDir -NoHd` `-KeepOriginal -Icon` `-NoSetup` `-Iscc` | 打包 `dist\pvtk.jar` 和 `PhongVanTruyenKy1.exe`（内含全部数据） |
 | `.\scripts\upscale-assets.ps1` | `-FromResources -Resources` 导出 PNG · `-Model -Factor -Tool` · `-HdDir -OutDir` · `-Force` | 导出 PNG，用 AI（Real-ESRGAN）放大到 `resources\hd\` |
 | `.\scripts\apply-hd.ps1` | `-Run` · `-NoBackup` · `-Resources -HdDir -Backup` | 用 HD 版本替换 `resources\` 中的原始 PNG（预览，`-Run` 执行） |
 | `.\scripts\cleanup.ps1` | `-Root` · `-Run` | 列出/删除旧目录（回收站） |

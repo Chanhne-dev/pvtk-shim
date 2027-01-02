@@ -64,8 +64,8 @@ Mặc định ẩn. Mở menu **Option** ở đầu cửa sổ game:
 - **Chữ**: mặc định game được vẽ ở độ phân giải thật của cửa sổ (`pvtk.render` = làm tròn lên của `-Scale`; ví dụ `-Scale 1.5` vẽ ở 2x rồi thu nhỏ). Chữ là font vector nên rất nét. Chỉnh tay: `-Render 1..4`. Ảnh không có bản HD được nội suy mượt (tắt: `-Dpvtk.imgsmooth=false`).
 - **Icon/ảnh bằng AI (Real-ESRGAN)**: ảnh game là bitmap nhỏ nên cần AI phóng to. Chạy trên máy bạn (cần GPU hỗ trợ Vulkan):
   0. (Tùy chọn, không cần chơi game) `.\scripts\upscale-assets.ps1 -FromResources` xuất sẵn mọi file `.png` trong `resources\` sang `hd\src` (cần chạy `scripts\run-bytecode.ps1` một lần trước). Ảnh nằm trong gói `.pd` thì chỉ xuất được ở bước 1.
-  1. `.\scripts\run-bytecode.ps1 -HdDump` rồi chơi, vào nhiều màn hình: mỗi ảnh game giải mã được xuất ra `%USERPROFILE%\.pvtk\hd\src`.
-  2. `.\scripts\upscale-assets.ps1` tự tải Real-ESRGAN (model `realesrgan-x4plus-anime`, x4) và phóng to ảnh mới vào `resources\hd\` (cùng thư mục tài nguyên; ảnh HD cũ ở `%USERPROFILE%\.pvtk\hd\out` được tự nhập vào). Chạy lại được, chỉ xử lý ảnh mới (`-Force` để làm lại).
+  1. `.\scripts\run-bytecode.ps1 -HdDump` rồi chơi, vào nhiều màn hình: mỗi ảnh game giải mã được xuất ra `userdata\hd\src`.
+  2. `.\scripts\upscale-assets.ps1` tự tải Real-ESRGAN (model `realesrgan-x4plus-anime`, x4) và phóng to ảnh mới vào `resources\hd\` (cùng thư mục tài nguyên; ảnh HD cũ ở `userdata\hd\out` được tự nhập vào). Chạy lại được, chỉ xử lý ảnh mới (`-Force` để làm lại).
   3. `.\scripts\run-bytecode.ps1 -Scale 1.5`: game tự dùng ảnh HD nếu có (tắt: `-NoHd`).
   4. `.\scripts\build-dist.ps1`: đóng gói ảnh HD vào `pvtk.jar` / `PhongVanTruyenKy1.exe` (`-HdDir` để chỉ thư mục khác).
 - **Thay hẳn PNG gốc bằng bản HD** (không giữ song song): `.\scripts\apply-hd.ps1` xem trước, `.\scripts\apply-hd.ps1 -Run` thực hiện (sao lưu ảnh gốc vào `data\resources-backup`). Game vẫn thấy kích thước logic cũ, shim tự chia và vẽ nét. Chỉ áp dụng cho file `.png` rời; ảnh trong gói `.pd` vẫn dùng `resources\hd\`.
@@ -83,7 +83,7 @@ Mặc định ẩn. Mở menu **Option** ở đầu cửa sổ game:
 - Hình vỡ nét do game vẽ cảnh vào bộ đệm 320x480 rồi phóng to: bộ đệm này được vẽ ở độ phân giải cao theo `pvtk.offrender` (mặc định theo cỡ cửa sổ; `-Dpvtk.offrender=1` để tắt, dùng khi quá chậm).
 
 ## 6. Dữ liệu lưu
-`userdata/rms` (RecordStore), `userdata/fs` (FileConnection), `userdata/screenshots`, `userdata/badimg`, `userdata/crash.log`. `userdata` nằm cạnh exe/jar (khi chạy từ mã nguồn là `~/.pvtk`); đổi bằng `-Dpvtk.home`.
+`userdata/rms` (RecordStore), `userdata/fs` (FileConnection), `userdata/screenshots`, `userdata/badimg`, `userdata/crash.log`. `userdata` nằm cạnh exe/jar (khi chạy từ mã nguồn là `userdata`); đổi bằng `-Dpvtk.home`.
 
 ## 7. Giới hạn đã biết
 - Không hỗ trợ: âm thanh (`javax.microedition.media`), SMS, camera, PIM, quảng cáo, thanh toán.
